@@ -13,7 +13,10 @@ EXPECTED_PRIVATE = {
     "init_04000000.bin", "init_040b0000.bin", "init_042e4a2c.bin",
     "init_40000000.bin",
 }
-FORBIDDEN_PUBLIC_SUFFIXES = {".bin", ".pac", ".img", ".elf", ".rom", ".hex"}
+FORBIDDEN_PUBLIC_SUFFIXES = {
+    ".bin", ".pac", ".img", ".elf", ".rom", ".hex",
+    ".raw", ".dump", ".flash", ".zip", ".7z", ".rar", ".tar", ".tgz",
+}
 FORBIDDEN_DATA_FILES = {"nv_items.csv", "fat_filesystem.csv", "strings_ps.csv",
                         "strings_kern.csv", "strings_user.csv", "strings_rsrc.csv"}
 
@@ -73,7 +76,7 @@ def main() -> int:
         if not path.is_file():
             continue
         if path.suffix.lower() in FORBIDDEN_PUBLIC_SUFFIXES:
-            errors.append(f"binary firmware-like file should not be public: {path.relative_to(repo)}")
+            errors.append(f"raw firmware, binary image or private archive should not be public: {path.relative_to(repo)}")
         if path.name in FORBIDDEN_DATA_FILES:
             errors.append(f"removed/private dataset is present: {path.relative_to(repo)}")
 

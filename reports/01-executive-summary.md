@@ -6,7 +6,7 @@ This whitepaper records a static reverse-engineering study of firmware attribute
 
 The raw 16 MiB probe is exactly four byte-identical repetitions of the 4 MiB dump. The 4 MiB raw-image SHA-256 is `24083962dda13e813cffef08fb1fe6eb732206cdbaf3e40194051f32172ff6a4`; the 16 MiB probe SHA-256 is `1768dc560eaa341c70b707037ae12c84eddb0c250df12cb997ec742c9a1b31b4`. All 1,173 chunk-offset entries and all recorded chunk-header fields match the raw bytes. The raw images are not included in this public repository.
 
-The private archive's nine image/segment files also match the hashes in the repository manifest. However, the follow-up audit did not rebuild and execute the Spreadtrum-specific decoder from raw flash, so full raw-to-decompressed reproduction remains outstanding.
+The nine image/segment files have now been reproduced from the raw 4 MiB dump using the repository pipeline. Every generated file matches the corresponding private archive image byte-for-byte and all nine SHA-256 manifest entries pass. The same pipeline accepts the 16 MiB probe after verifying its four identical 4 MiB quarters. The generated binaries remain private; only hashes and extraction tooling are published.
 
 This is a **static reverse-engineering and format-analysis report**, not a source-code decompilation. Disassembly and string/constant analysis do not recover original source code, comments, types, or full control-flow intent.
 
@@ -54,9 +54,11 @@ Full hashes are in [`../extracted/manifest.txt`](../extracted/manifest.txt). The
 - `reports/` — 18 chapters including technical analysis, evidence confidence, limitations and validation plan.
 - `data/` — minimized CSVs; schema and evidence caveats are documented in [`../data/README.md`](../data/README.md).
 - `scripts/legacy-exploratory/` — historical scripts from the exploratory analysis; not represented as a fully reproducible release pipeline.
-- `scripts/verify_release.py` — path-independent local verifier for the public package and private image directory.
+- `scripts/reproduce_from_raw.py` — regenerates the nine private images from the raw dump.
+- `scripts/analyze_raw_flash.py` — regenerates privacy-minimized raw structure and chunk datasets.
+- `scripts/verify_release.py` — local verifier for the public package and private image directory.
 - `REFERENCES.md`, `CREDITS.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE-GUIDE.md` — source and license attribution.
 
 ## Release position
 
-This package is a **research draft for technical review**, not a legal clearance certificate and not yet a fully independently reproducible release. Keep original firmware dumps and decompressed images private unless you obtain the relevant distribution permissions. See `NOTICE`, `LICENSE-GUIDE.md`, `audit/validation-report.md`, and chapter 15 before publication.
+This package is a **research draft for technical review**. Raw-to-image reproduction is now demonstrated and scripted, but the report is not a legal clearance certificate, a silicon datasheet, or a claim that all register interpretations have been independently validated. Keep original firmware dumps and decompressed images private unless you obtain the relevant distribution permissions. See `NOTICE`, `LICENSE-GUIDE.md`, `audit/validation-report.md`, and chapter 15 before publication.

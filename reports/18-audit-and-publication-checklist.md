@@ -46,7 +46,7 @@ The public archive contained 56 ZIP entries and 21 CSV files before this revisio
 ## Remaining blockers before calling this a release-ready public repo
 
 - At the time of the initial archive audit, raw dumps were unavailable. A follow-up raw-image audit on 30 December 2026 has now verified the raw file hashes, exact 4x repetition, major DRPS/CAPN positions and all 1,173 chunk offsets/header fields.
-- The old analysis scripts are not an end-to-end reproducible pipeline.
+- The original exploratory scripts remain historical and path-bound. The new extraction pipeline reproduces the nine binary outputs and raw-derived chunk/marker/BPB datasets; the remaining interpretive tables are not all regenerated automatically.
 - No vendor SC6531DA register manual, flash datasheet, board schematic or firmware redistribution grant was supplied.
 - The legal status of all firmware-derived technical metadata and short excerpts has not been professionally reviewed.
 - The maintainer must confirm that they own the original analysis contributions and may license them under the selected terms.
@@ -56,7 +56,9 @@ The public archive contained 56 ZIP entries and 21 CSV files before this revisio
 - [x] Re-run raw-input hash and mirror checks from the original dump files (follow-up audit: passed).
 - [ ] Verify that no `.bin`, `.pac`, `.img`, `.elf`, `.hex`, `.rom`, raw dump or private archive is committed.
 - [x] Run `scripts/verify_release.py` against the private decompressed-image directory (manifest and package-hygiene checks passed).
-- [ ] Rebuild and run the Spreadtrum-specific LZMA-SPRD decoder from the raw 4 MiB dump and compare all nine generated image/segment hashes.
+- [x] Rebuild the standalone LZMA-SPRD decoder helper and regenerate all nine image/segment files from both raw inputs; all output hashes and byte-for-byte comparisons passed.
+- [x] Regenerate the raw CAPN chunk index, raw marker table, input hash metadata and FAT12 BPB using `scripts/analyze_raw_flash.py`.
+- [x] Run the Python unit tests and C helper syntax check in CI-compatible form (see `.github/workflows/ci.yml`).
 - [ ] Review every file under `data/` and `reports/` for accidental personal data.
 - [ ] Check all external references and licenses at the time of public release.
 - [ ] Have rights and publication questions reviewed by a qualified legal professional.
@@ -76,4 +78,4 @@ The follow-up exposed additional errors in the first reviewed package:
 - The FAT12 BPB begins at `0x3EC3D6`, three bytes before the earlier reported offset, and its volume ends at `0x3FF7D6`.
 - The last chunk sizes were zero in the old CSV; they are now calculated to the offset-table boundaries.
 
-These corrections improve raw-layout and container confidence. They do not make the old exploratory scripts an end-to-end reproducible extraction pipeline, and they do not establish a legal right to redistribute firmware-derived material.
+These corrections improve raw-layout and container confidence. The new `scripts/reproduce_from_raw.py` now reproduces all nine private image/segment outputs byte-for-byte from both the raw 4 MiB dump and the 16 MiB fourfold probe. `scripts/analyze_raw_flash.py` regenerates the raw-verified chunk, marker, hash and FAT12 BPB datasets. The legacy exploratory scripts remain non-portable, and this work does not establish a legal right to redistribute firmware-derived material.

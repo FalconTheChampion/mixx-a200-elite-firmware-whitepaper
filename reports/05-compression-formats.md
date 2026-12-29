@@ -1,57 +1,69 @@
-# 05 — Compression Formats: Stone Images and LZMA-SPD
+# 05 — Compression Formats: Stone Images and LZMA-SPRD
 
-## Scope
+## Scope and verified result
 
-The private archive contains nine decompressed images/segments whose SHA-256 values match the public manifest. A follow-up audit also inspected the original raw 4 MiB dump and its 16 MiB repeated probe. It did not execute `fphelper` from raw flash in this pass, so decompression has not yet been independently reproduced. The unpacking ecosystem and format interpretation are attributed to the upstream projects [R1–R3].
+The raw 4 MiB flash image was decoded independently in a clean temporary workspace using the documented Spreadtrum LZMA-SPRD decoder logic referenced by `fphelper`. The resulting nine image/segment files were compared byte-for-byte with the previously supplied private extraction archive: **all nine matched their SHA-256 manifest entries**. The same pipeline also accepted the 16 MiB probe after verifying its four identical 4 MiB quarters.
+
+The public repository contains only scripts, code notices, hashes and minimized structural metadata. Raw dumps and decompressed firmware binaries remain private and must be supplied locally to reproduce the extraction.
 
 ## Container hierarchy
 
-The previous analysis describes a hierarchy using the markers `TRAPGAMI`, `DRPS`, `COLB`, `CAPN` and block labels such as `IMAG`, `user` and `rSso`. The independent `bzpwork` and UniFlash projects also document Spreadtrum “stone image” packing and LZMA-SPD sections [R2–R3]. The exact offsets for this handset are recorded in `data/stone_image_structure.csv` and `data/flash_layout.csv`.
+The firmware uses the Spreadtrum “stone image” family of containers. The structures observed in this dump include `TRAPGAMI`, `DRPS`, `COLB`, `CAPN`, and block labels `IMAG`, `user` and `rSso`. The format family and decoding approach are cross-referenced against `spreadtrum_flash`, `bzpwork` and UniFlash [R1–R3]. Do not assume that every marker or field layout is identical across all Spreadtrum/UNISOC generations.
 
-Do not assume that these marker names are universal across every Spreadtrum/UNISOC chipset generation. A structure definition inferred from one firmware family may not apply to a different platform or packer version.
+## CAPN chunk layout
 
-## Chunk inventory
+The two compressed containers are:
 
-| Container | Chunks | Decompressed bytes | Status |
-|---|---:|---:|---|
-| `user` | 856 | 3,504,272 | counts/lengths from supplied chunk inventory and image manifest |
-| `rSso` | 317 | 1,296,724 | counts/lengths from supplied chunk inventory and image manifest |
-| **Total** | **1,173** | **4,800,996** | 1,173 is the sum of the two reported containers |
+| Container | CAPN header | Offset table | Chunks | Decoded bytes |
+|---|---:|---:|---:|---:|
+| `user` | `0x04D640` | `0x287C7C` | 856 | 3,504,272 |
+| `rSso` | `0x2889DC` | `0x323870` | 317 | 1,296,724 |
+| **Total** | — | — | **1,173** | **4,800,996** |
 
-The two containers total **4,800,996 bytes** according to the supplied image inventory. The boot block and kernel are separate from these two containers.
+All 1,173 relative-offset entries and all chunk headers match the raw dump. The chunk header is interpreted as:
 
-The CSV includes flash offsets, properties byte, dictionary-size field, uncompressed-size field, three trailing metadata bytes and compressed-stream offset. All 1,173 relative offsets were compared with the two raw offset tables, and all 1,173 recorded chunk headers were compared field-by-field with raw bytes. Every comparison matched. The three trailing bytes are retained as metadata; they are not called a CRC because the checksum algorithm has not been established. The final chunk spans are now calculated to the offset-table starts (780 bytes for user chunk 855; 584 bytes for rSso chunk 316).
+| Relative byte offset | Field | Observed value / interpretation |
+|---:|---|---|
+| `+0x00` | LZMA properties | `0x5A` |
+| `+0x01..+0x04` | Dictionary size (little-endian) | `0x01000000` bytes |
+| `+0x05..+0x0C` | Uncompressed size (little-endian 64-bit) | Usually 4096 bytes; final chunks are shorter |
+| `+0x0D` | Header sentinel | `0x00` |
+| `+0x0E..+0x11` | Range-coder initial code bytes | Four bytes, passed to the decoder as part of its input header |
+| `+0x12` onward | Range-coded data | Compressed payload following the 18-byte decoder header |
 
+The previous CSV column called `compressed_stream_offset` pointed into the range-coder initialization bytes. The regenerated CSV now distinguishes the decoder input offset, range-coder initialization offset and compressed payload offset. The final chunk spans terminate at the start of the CAPN offset table: user chunk 855 is 780 bytes; rSso chunk 316 is 584 bytes. The three bytes previously called a “trailer” are not described as a checksum; the full four-byte range-coder initialization field is now recorded.
 
-## Raw offset-table validation (follow-up audit)
+## LZMA-SPRD decoding
 
-- User CAPN base: `0x4D640`; offset table: `0x287C7C`; entries: 856.
-- rSso CAPN base: `0x2889DC`; offset table: `0x323870`; entries: 317.
-- Every table entry equals `flash_offset - CAPN_base` for the matching row in `data/compression_chunks.csv`.
-- Every chunk's properties byte, dictionary-size field, 64-bit output-size field and three-byte trailer match the raw bytes.
+The upstream `fphelper` decoder exposes a Spreadtrum-specific `LZMA_SPRD_HACK` path. In that mode, literal decoding bypasses the standard matched-literal context after a match. A generic LZMA-alone decoder is therefore not a suitable decoder for this firmware variant.
 
-The output-size fields sum to 3,504,272 bytes (`user.bin`) and 1,296,724 bytes (`rsrc.bin`). These size totals agree with the private image manifest's file lengths. They do not replace a fresh raw-to-output decompression test.
+The repository now contains a small standalone C decoder harness adapted from `fphelper/lzmadec.h`, under `scripts/vendor/`. That file is separately released under The Unlicense and carries its own `UNLICENSE`; it is **not** relicensed under the repository's GPL license. `scripts/reproduce_from_raw.py` builds the helper in a temporary directory and invokes it for the user, resource and kernel images. No third-party executable is committed.
 
-## LZMA-SPD stream variant
+The kernel is a single LZMA-SPRD payload at `0x323D9C`, with packed span `0x5DF64` and decoded size `0xAAC00` (699,392 bytes). It decodes byte-for-byte to the supplied `kern.bin` hash.
 
-The upstream tooling identifies a Spreadtrum LZMA variant often called **LZMA-SPD** or **LZMA-SPRD** [R1–R3]. The prior project notes describe a modified literal-decoding path in which literals following matches do not use the standard matched-literal model. This is consistent with the purpose of the `LZMA_SPRD_HACK` path named in `fphelper`, but this whitepaper intentionally describes the behavior at a high level rather than reproducing third-party source code.
+## Boot-init decoding and keymap
 
-A conventional `.lzma`/LZMA-alone decoder may fail on a stream using this variant or on a stream whose wrapper/trailer has not been removed correctly. Failure of a generic decoder is not, by itself, proof of an algorithmic modification; wrapper offsets, properties, dictionary size and stream bounds must also be checked. XZ Utils' `lzcat` is a useful baseline for ordinary LZMA-alone data [R8], not a reference implementation for Spreadtrum's modification.
+The boot block and two init segments are copied directly from verified raw ranges. The compressed init payload at `0x487AC` is decoded with the Spreadtrum LZDEC3 token stream through `0x4D048`, producing 50,796 bytes (`0xC66C`) and matching `init_042e4a2c.bin`. `keymap.bin` is a 128-byte table at offset `0x99CCC` inside the decoded kernel; its output matches the private manifest.
 
-## Hardware engine references
+The seven-row init-table semantic interpretation in `data/boot_init_segments_provisional.csv` remains provisional. Matching the extracted output bytes does not, by itself, validate every table field's role or runtime destination.
 
-The previous analysis associates device-tree labels `LZMA`, `LZMA1`, `ZIP0` and `ZIP1` with compression engines. Candidate register references around `0x82001600` are discussed in chapter 07. The project does not provide a vendor register manual, and this audit cannot validate register bitfields against silicon; names such as “start”, “done” and “error” remain driver-derived interpretations.
+## Reproduction commands
 
-## Reproduction route
+From a clone, with Python 3.10+ and a C11 compiler (GCC or Clang), run:
 
-The upstream `spreadtrum_flash` README documents support for SC6530/SC6531DA feature-phone flash dumps and describes the custom FDL flow [R1]. Its `fphelper` component is the external unpacker credited by this project. `bzpwork` provides independent stone-image packing/unpacking reference material [R2]. UniFlash documents `ps.bin`, optional `kern.bin`, `user.bin` and `rsrc.bin` extraction from stone images [R3].
+```bash
+python scripts/reproduce_from_raw.py /path/to/flash-4MiB.bin \
+  --output-dir /path/outside/repository/mixx-private-images \
+  --verify-against /path/to/previous-private-decompressed-images
 
-The public package intentionally excludes the raw dump. Although raw chunk offsets and headers are now independently verified, the legacy scripts are not a complete end-to-end pipeline and no fresh LZMA-SPRD decompression was executed in this follow-up. Any command sequence from older drafts remains a suggested workflow, not a verified one-command reproduction guarantee.
+python scripts/analyze_raw_flash.py /path/to/flash-4MiB.bin \
+  --output-dir /path/outside/repository/mixx-raw-audit
+```
 
-## Open format questions
+The first command regenerates all nine private images and verifies their pinned SHA-256 values. The optional `--verify-against` performs byte-for-byte comparison with an existing private extraction. The second command regenerates the privacy-minimized raw marker, CAPN chunk, flash hash and FAT12 BPB datasets. Both commands accept the 16 MiB probe only after checking that all four quarters are identical.
 
-- Exact meaning, byte order and algorithm for the three bytes after the LZMA-alone-style 13-byte header.
-- Whether each chunk's checksum covers compressed data, decompressed data, or a larger logical block.
-- Exact padding rules at chunk and container boundaries.
-- Which hardware engine is used for each block in normal boot, versus during FDL operation.
-- Whether all firmware variants on SC6531, SC6531DA and adjacent chips share the same properties and decoder modification.
+The validated environment for this audit was Python 3.13.5 and GCC 14.2.0. Windows users need a GCC/Clang C compiler available in `PATH` (for example through their normal development toolchain or WSL). Keep both the raw dump and output directory outside the Git repository.
+
+## Hardware engine references and open questions
+
+The previous analysis associates device-tree labels `LZMA`, `LZMA1`, `ZIP0` and `ZIP1` with compression engines. Candidate register references around `0x82001600` are discussed in chapter 07. No vendor register manual was supplied, so register bitfields and exact engine allocation remain unverified. Still open are the checksum semantics (if any) of surrounding container fields, padding rules across other firmware variants, and whether other SC6531-family devices use identical LZMA-SPRD parameters.

@@ -8,9 +8,10 @@ The original analysis notes describe the following workflow:
 2. **Structure discovery:** scan for marker bytes and likely headers such as `TRAPGAMI`, `DRPS`, `COLB`, `CAPN` and `A5A55A5A`.
 3. **String triage:** extract printable strings from firmware images. The full string CSVs have been removed from the public release; only short technical evidence excerpts are retained.
 4. **Instruction analysis:** disassemble ARM and Thumb regions with Capstone; inspect reset vectors, literal pools, call-like branches and candidate address constants.
-5. **Container extraction:** use external Spreadtrum tooling as the decompression/format implementation, then compare image sizes and hashes.
-6. **Structured indexing:** prepare flash-layout, chunk, chip-table, clock, display, memory-map and device/module candidate CSVs.
-7. **Privacy review:** remove raw NV bytes, personal artifacts, full directory listings and large string inventories from the public package.
+5. **Container extraction:** reproduce the nine image/segment outputs from the raw dump with `scripts/reproduce_from_raw.py`; the standalone decoder helper is adapted from the Unlicensed `fphelper/lzmadec.h` implementation.
+6. **Raw indexing:** regenerate the CAPN chunk table, raw markers, flash input hash metadata and FAT12 BPB with `scripts/analyze_raw_flash.py`.
+7. **Structured interpretation:** retain separately reviewed flash-layout, chip-table, clock, display, memory-map and device/module candidate datasets; the historical scripts are not their authoritative generator.
+8. **Privacy review:** remove raw NV bytes, personal artifacts, full directory listings and large string inventories from the public package.
 
 ## 15.2 Tools and software used
 
@@ -18,15 +19,16 @@ See [`../CREDITS.md`](../CREDITS.md) and [`../REFERENCES.md`](../REFERENCES.md) 
 
 | Tool/project | Use in this study | Upstream license/status |
 |---|---|---|
-| `spd_dump` / `fphelper`, in `spreadtrum_flash` | reported device dump and Spreadtrum-specific unpacking | repository `LICENSE` is The Unlicense, not MIT [R1] |
+| `spd_dump` / `fphelper`, in `spreadtrum_flash` | reported original dump/unpack toolchain; the new reproducer adapts the `fphelper/lzmadec.h` decoder logic | repository `LICENSE` is The Unlicense, not MIT [R1]; included decoder helper carries `scripts/vendor/UNLICENSE` |
 | `bzpwork` | stone-image structure and LZMA-SPD prior art | repository identifies GPL-3.0 [R2] |
 | `UniFlash` | independent documentation of stone-image extraction and LZMA-SPD terminology | project README; Unlicense in repository [R3] |
 | Capstone | ARM/Thumb disassembly framework used by the Python scripts | BSD license; preserve upstream notice if redistributing Capstone itself [R6] |
 | Python 3 | scripts and data processing | Python Software Foundation License Version 2 for Python itself [R7] |
 | XZ Utils `lzcat` | baseline test of standard LZMA-alone streams | XZ Utils project; `lzcat` is an alias for LZMA-format decompression [R8] |
+| GCC / Clang C compiler | builds the temporary standalone LZMA-SPRD helper during reproduction | compiler is an external tool; no compiler code is bundled [R17] |
 | GitHub | hosting and upstream source browsing | service, not a source license |
 
-No source code from `spreadtrum_flash`, `bzpwork`, `UniFlash`, Capstone or XZ Utils is intentionally copied into this repository. The scripts under `scripts/legacy-exploratory/` are retained as this project's historical analysis scripts; verify provenance before treating them as a clean-room, reproducible pipeline.
+The only third-party decoder source included is an adaptation of `fphelper/lzmadec.h`, located at `scripts/vendor/spreadtrum_lzma_sprd.c` and licensed under The Unlicense. Its full license text is in `scripts/vendor/UNLICENSE`. No `spd_dump`, full `fphelper`, `bzpwork`, UniFlash, Capstone or XZ Utils source or executable is bundled. The scripts under `scripts/legacy-exploratory/` remain historical and path-bound; the new raw reproducer and raw-indexing scripts are the supported pipeline for image extraction and the raw-derived datasets they explicitly generate.
 
 ## 15.3 AI assistance disclosure
 
@@ -55,14 +57,16 @@ Before public release, obtain legal advice if there is any doubt about whether p
 
 ## 15.6 Reproducibility status
 
-The public archive does not include the raw 4 MiB or 16 MiB dump. Several legacy scripts contain machine-specific paths and do not regenerate every checked-in CSV. They have been moved under `scripts/legacy-exploratory/` and are explicitly marked as historical. The new `scripts/verify_release.py` verifies the public package's manifest and file hygiene against a private images directory; it does not re-run the original decompression or regenerate all analysis tables.
+The public repository intentionally excludes raw dumps and decoded firmware images. `scripts/reproduce_from_raw.py` accepts the 4 MiB image or a 16 MiB fourfold probe, compiles the standalone decoder in a temporary directory, regenerates all nine image/segment files, writes a private manifest, and verifies the pinned output hashes. With `--verify-against`, it also performs byte-for-byte comparisons against an existing private image directory. `scripts/analyze_raw_flash.py` regenerates the raw marker table, full CAPN chunk index, input hash metadata and FAT12 BPB in a user-selected output directory.
 
-For a true full reproduction, a researcher needs the same raw dump (matching its SHA-256), compatible `fphelper`, the relevant Capstone version, the original analysis environment, and a corrected path-independent parser. The source files and scripts must be audited before claiming exact determinism.
+The pipeline was run against both supplied raw files in a Linux environment using Python 3.13.5 and GCC 14.2.0. All nine outputs matched the private extraction archive byte-for-byte in both runs. The historical scripts under `scripts/legacy-exploratory/` remain path-bound and are not the supported data-generation pipeline. The reproduced raw pipeline does not regenerate every interpretive candidate table (for example, the ADI/MMIO, IRQ, RTOS and LCD tables); those remain evidence-qualified research datasets requiring separate review.
+
+For reproduction, a researcher needs the same raw dump (matching its SHA-256), Python 3.10+, and a C11 compiler such as GCC or Clang. Keep raw dumps and generated firmware images outside the public repository. The included decoder subset is clearly separated from the repository's GPL code license and carries its own Unlicense notice.
 
 ## 15.7 Future work
 
-- Rebuild the analysis pipeline from a clean environment and eliminate absolute paths.
-- Independently verify the chunk-table offsets, trailer interpretation and all decompressed chunks against the original dump.
+- Independently review the decoder helper and parsing scripts against the upstream source and additional SC6531-family samples.
+- Rebuild a portable generator for the remaining interpretive candidate tables, with fixtures and evidence trails.
 - Obtain an SC6531DA register manual and primary flash/SoC datasheets.
 - Validate ADI access semantics and controller bitfields.
 - Parse device/module and interrupt tables with an evidence chain from raw bytes to code references.

@@ -27,7 +27,7 @@ Firmware analysis easily turns a plausible constant or string into an overconfid
 
 ### Compression container
 
-The 1,173-row table and the matching private/public CSV hashes provide strong evidence that the same chunk inventory is carried in both archives. The private images also match the public SHA-256 manifest. The exact three-byte trailer interpretation and per-chunk integrity-check semantics are still open.
+The 1,173-row chunk table is regenerated from the raw CAPN offset tables. All chunk headers were checked field-by-field, all 1,173 chunks decoded to their declared output lengths, and the resulting user/resource outputs match the private archive byte-for-byte. The nine image/segment outputs all match their pinned SHA-256 manifest entries. The earlier three-byte “trailer” column was a misclassification: the LZMA header contains a zero sentinel at `+0x0D` and four range-coder initialization bytes at `+0x0E..+0x11`; the range-coded payload follows at `+0x12`. No separate per-chunk checksum algorithm is claimed.
 
 ### Address and register candidates
 

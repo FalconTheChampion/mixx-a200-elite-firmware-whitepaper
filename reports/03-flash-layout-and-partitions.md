@@ -59,13 +59,13 @@ The user CAPN header starts at `0x4D640`. Its relative chunk-offset-table pointe
 
 The rSso CAPN header starts at `0x2889DC`. Its relative chunk-offset-table pointer is `0x9AE94`, resolving to `0x323870`. It contains 317 little-endian 32-bit relative offsets and ends exactly at `0x323D64`, where the DRPS #1 block directory begins.
 
-All 856 user offsets and all 317 rSso offsets were compared with `data/compression_chunks.csv`; every entry matched the raw image. For every chunk, the fields recorded in the CSV also match the raw bytes: properties byte, dictionary-size field, 64-bit uncompressed-size field and three trailing metadata bytes. The first compressed payload byte is at chunk offset `+0x10`.
+All 856 user offsets and all 317 rSso offsets were compared with `data/compression_chunks.csv`; every entry matched the raw image. For every chunk, the regenerated CSV records fields checked against raw bytes: properties byte, dictionary-size field, 64-bit uncompressed-size field, zero sentinel byte and four range-coder initialization bytes. The LZMA decoder input begins at the chunk header (`+0x00`); the range-coder initialization bytes begin at `+0x0E`, and the following compressed payload begins at `+0x12` (18 bytes from the chunk header).
 
 The terminal chunk spans, which had been recorded as zero in the earlier CSV because there was no next chunk row, are now calculated to the beginning of the relevant offset table:
 - user chunk 855: `0x287970–0x287C7C`, size `0x30C` (780 bytes);
 - rSso chunk 316: `0x323628–0x323870`, size `0x248` (584 bytes).
 
-The uncompressed-size fields sum to 3,504,272 bytes for user and 1,296,724 bytes for rSso, matching the sizes of the supplied `user.bin` and `rsrc.bin`. This is a structural validation of the chunk table and headers; a fresh execution of the Spreadtrum-specific decoder from raw flash is still required for full decompression reproducibility.
+The uncompressed-size fields sum to 3,504,272 bytes for user and 1,296,724 bytes for rSso. Both containers have now been decoded from the raw image, and every output chunk completed with its declared size. The resulting `user.bin` and `rsrc.bin` match the private image archive byte-for-byte. The command and decoder provenance are documented in chapter 05.
 
 ## 3.6 NOR flash identity
 
@@ -79,4 +79,4 @@ The FAT12 volume begins at `0x3EC3D6`, where a valid boot-sector jump, `SPRD` OE
 
 ## 3.8 Remaining limitations
 
-The raw offsets, major markers, DRPS directory positions, CAPN offset tables and chunk headers are now directly checked. The LZMA-SPRD decode has not yet been regenerated from the raw dump in this follow-up, and the exact semantics of all DRPS descriptor fields, NV records, boot-init operations and hardware registers remain open. See chapters 05, 16 and 17.
+The raw offsets, major markers, DRPS directory positions, CAPN offset tables, chunk headers and all nine extracted image/segment outputs are now directly checked. The exact semantics of all DRPS descriptor fields, NV records, some boot-init table fields and hardware registers remain open. See chapters 05, 16 and 17.

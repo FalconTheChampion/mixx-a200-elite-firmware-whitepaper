@@ -72,10 +72,18 @@ No official SC6531DA register manual, SoC datasheet, board schematic, flash data
 
 ## Flash-device identification cross-check
 
-**[R15] GigaDevice, GD25LQ32D product page and datasheet listing.**  
-<https://www.gigadevice.com/product/flash/spi-nor-flash/gd25lq32d>  
+**[R15] GigaDevice, GD25LQ32D product page and datasheet listing.**
+<https://www.gigadevice.com/product/flash/spi-nor-flash/gd25lq32d>
 Manufacturer product page identifies GD25LQ32D as a 32-Mbit SPI NOR device and lists its voltage range. The firmware's `C8-60-16` ID is not by itself sufficient to establish the exact suffix or package fitted to the handset.
 
-**[R16] U-Boot, SPI NOR flash device-ID table (`spi_flash_ids.c`).**  
-<https://github.com/u-boot/u-boot/blob/master/drivers/mtd/spi/spi_flash_ids.c>  
+**[R16] U-Boot, SPI NOR flash device-ID table (`spi_flash_ids.c`).**
+<https://github.com/u-boot/u-boot/blob/master/drivers/mtd/spi/spi_flash_ids.c>
 The GigaDevice section includes the JEDEC identifier `0xc86016` under the `gd25lq32` family. This is an independent software-table cross-reference, not a physical chip-marking inspection.
+
+**[R17] GNU Compiler Collection (GCC).**
+<https://gcc.gnu.org/> · <https://gcc.gnu.org/onlinedocs/>
+C11 compiler used to build the temporary standalone decoder helper during validation (GCC 14.2.0). The compiler is an external build tool and is not bundled.
+
+**[R18] `spreadtrum_flash/fphelper/lzmadec.h` — LZMA-SPRD decoder source file.**
+<https://github.com/ilyakurdyukov/spreadtrum_flash/blob/main/fphelper/lzmadec.h>
+File-level upstream source for the decoder adaptation under `scripts/vendor/spreadtrum_lzma_sprd.c`. The fetched upstream Git blob SHA-1 was `a8fb7dcdbe8eb453978d9ef3df128d62c766a963`. The upstream repository's `LICENSE` declares The Unlicense; the exact license text is included at `scripts/vendor/UNLICENSE`.

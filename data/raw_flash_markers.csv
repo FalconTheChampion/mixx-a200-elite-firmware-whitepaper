@@ -1,0 +1,8 @@
+flash_offset,expected_marker,observed_hex,matches,note
+0x0003E8,TRAPGAMI,5452415047414d49,True,download-file configuration marker
+0x000468,HGAM.CFS,4847414d2e434653,True,NOR flash configuration identifier
+0x04D630,DRPS,44525053,True,user/resources archive header
+0x04D640,CAPN,4341504e,True,user compressed container
+0x2889DC,CAPN,4341504e,True,resource compressed container
+0x323D8C,DRPS,44525053,True,kernel archive header
+0x3EC3D6,FAT12-BPB jump,eb3c90,True,user-volume BPB; no directory entries emitted

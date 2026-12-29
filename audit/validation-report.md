@@ -1,7 +1,7 @@
 # Validation report
 
-Audit date: 30 December 2026  
-Repository commit reviewed: `11ce9d1093c6a25bb497fb454cf77f29e69aa8a7`
+Audit date: 30 December 2026
+Repository baseline before raw-to-image reproduction update: `24d2824`
 
 ## Input archive hashes from the initial package audit
 
@@ -24,11 +24,11 @@ The 16 MiB probe was split into four consecutive 4 MiB segments. Each segment is
 - DRPS #2 block-directory pointer: archive base `0x323D8C` plus relative offset `0x5DF74` resolves to `0x381D00`; block count is 1.
 - User CAPN offset table: `0x287C7C`, 856 entries. All 856 entries match `flash_offset - 0x4D640` in `data/compression_chunks.csv`.
 - rSso CAPN offset table: `0x323870`, 317 entries. All 317 entries match `flash_offset - 0x2889DC` in `data/compression_chunks.csv`.
-- All 1,173 chunk header records match the raw image field-by-field: properties byte, dictionary-size field, 64-bit uncompressed-size field, and three trailing metadata bytes.
+- All 1,173 chunk header records match the raw image field-by-field: properties byte, dictionary-size field, 64-bit uncompressed-size field, zero sentinel byte, and four-byte range-coder initialization value.
 - All non-terminal `chunk_total_size` fields match the distance to the next chunk. The terminal spans are now derived to the offset-table starts: user chunk 855 is 780 bytes (`0x30C`); rSso chunk 316 is 584 bytes (`0x248`).
 - Chunk output-size fields sum to 3,504,272 bytes for user and 1,296,724 bytes for rSso, matching the supplied `user.bin` and `rsrc.bin` lengths.
 
-These checks verify the offset tables and raw chunk headers. They do not prove that every chunk successfully decompresses under the claimed LZMA-SPRD variant.
+These checks verify the offset tables and raw chunk headers. The separate raw-to-image reproduction below additionally verifies that every user/resource chunk decodes to the expected output bytes.
 
 ## Flash-device identification cross-check
 
@@ -46,21 +46,42 @@ These checks verify the offset tables and raw chunk headers. They do not prove t
 - Two non-erased NV/configuration candidate regions were retained: `0x3A8000–0x3D0000` and `0x3D0000–0x3E5000`. Their item schemas and copy relationships are not established.
 - `0x3E5000–0x3EC3D6` and the bytes after `0x3FF7D6` are left unclassified rather than being labelled a third NV copy or known padding.
 
-## Private decompressed-image manifest
+## Raw-to-image reproduction
 
-The nine files in `mixx-a200-decompressed-images-PRIVATE.zip` were previously hashed and all matched `extracted/manifest.txt`. Their hashes are unchanged in the public manifest. The raw chunk tables and headers now support the corresponding offsets and output-size totals, but this follow-up did not rebuild and execute `fphelper` from the raw image to independently regenerate each output binary.
+The new path-independent `scripts/reproduce_from_raw.py` was executed against both uploaded raw inputs:
+
+- `flash-4MiB.bin` (SHA-256 `24083962...72ff6a4`)
+- `flash-16MiB.bin` (SHA-256 `1768dc56...a1b31b4`; four identical 4 MiB quarters confirmed)
+
+The script rebuilt a temporary C11 decoder helper adapted from upstream `fphelper/lzmadec.h` (The Unlicense), decoded both CAPN containers (856 user chunks and 317 rSso chunks), decoded the single kernel LZMA-SPRD block, decoded the LZDEC3 boot-init payload, copied the raw boot/init segments and extracted the 128-byte kernel keymap at `kern.bin + 0x99CCC`.
+
+**All nine generated files matched the nine files in the private decompressed-image archive byte-for-byte**, and every SHA-256 matched `extracted/manifest.txt`:
+
+| Output | Bytes | SHA-256 match |
+|---|---:|---|
+| `ps.bin` | 272,752 | pass |
+| `kern.bin` | 699,392 | pass |
+| `user.bin` | 3,504,272 | pass |
+| `rsrc.bin` | 1,296,724 | pass |
+| `keymap.bin` | 128 | pass |
+| `init_04000000.bin` | 16 | pass |
+| `init_040b0000.bin` | 24,108 | pass |
+| `init_042e4a2c.bin` | 50,796 | pass |
+| `init_40000000.bin` | 1,512 | pass |
+
+The same byte-for-byte result was obtained from the 16 MiB mirrored probe. Validation environment: Python 3.13.5, GCC 14.2.0. The generated image files were stored outside the public repository and are not included in this patch.
+
+`scripts/analyze_raw_flash.py` also regenerates the full 1,173-row CAPN index, raw marker observations, raw input metadata and the privacy-minimized FAT12 BPB. It does not regenerate all interpretive candidate tables such as ADI/MMIO, IRQ, RTOS or LCD datasets.
 
 ## Public-package hygiene
 
 - The public package contains no raw firmware dump or decompressed firmware binaries.
 - Raw NV payload bytes, full string inventories, user directory entries, filenames and file contents remain excluded.
 - Public CSVs were parsed and key fields reviewed. `flash_layout.csv`, `flash_chips_supported.csv`, `compression_chunks.csv`, `nv_region_summary.csv` and `fat_volume_summary.csv` required corrections after raw-file verification.
-- `scripts/legacy-exploratory/` remains historical and path-bound; it is not a reproducible end-to-end pipeline.
+- `scripts/legacy-exploratory/` remains historical and path-bound; use the new path-independent scripts for image reproduction and raw-derived datasets.
 
 ## Not checked / still open
 
-- A fresh full LZMA-SPRD decompression run from `flash-4MiB.bin`.
-- Independent verification of every decoded image byte against the nine private image hashes from a rebuilt toolchain.
 - Exact semantics of all DRPS auxiliary descriptor fields, the boot-init table, NV record formats and copy relationships.
 - Silicon-confirmed SC6531DA register semantics, bitfields, IRQ numbering and peripheral mappings.
 - Physical chip marking, package and suffix.
@@ -68,4 +89,4 @@ The nine files in `mixx-a200-decompressed-images-PRIVATE.zip` were previously ha
 
 ## Result
 
-The raw 4 MiB image and 16 MiB repeated probe are now directly verified. The main DRPS/CAPN chunk-offset tables and all 1,173 recorded chunk headers match the raw bytes. The repository should remain labelled **Research Draft** until the LZMA-SPRD extraction is reproducibly rebuilt and the remaining technical and rights questions are reviewed.
+The raw 4 MiB image and 16 MiB repeated probe are now directly verified. The main DRPS/CAPN chunk-offset tables and all 1,173 recorded chunk headers match the raw bytes. The LZMA-SPRD extraction is now reproducibly rebuilt for this sample and all nine outputs match byte-for-byte. The repository should remain labelled **Research Draft** while hardware-semantic, privacy, third-party-rights and legal-publication questions remain open.

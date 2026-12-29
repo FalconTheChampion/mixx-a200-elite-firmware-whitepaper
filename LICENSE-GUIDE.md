@@ -28,3 +28,7 @@ Contributions to `scripts/` must be provided under GPL-3.0-or-later. Contributio
 ## No legal opinion
 
 This guide records the project's intended license scope; it does not decide whether any particular firmware-derived output is copyrightable, permitted by an exception, or lawful to redistribute in a particular jurisdiction. Seek qualified legal advice where needed.
+
+## Separately licensed bundled decoder subset
+
+The file `scripts/vendor/spreadtrum_lzma_sprd.c` is an adaptation of the LZMA-SPRD decoder logic in `ilyakurdyukov/spreadtrum_flash/fphelper/lzmadec.h`. It is separately marked `SPDX-License-Identifier: Unlicense` and accompanied by the full `scripts/vendor/UNLICENSE` text. It is excluded from the repository's GPL-3.0-or-later code grant. The wrapper and extraction scripts outside `scripts/vendor/` remain under GPL-3.0-or-later.

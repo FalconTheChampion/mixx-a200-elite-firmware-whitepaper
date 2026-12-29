@@ -4,19 +4,19 @@ This chapter records the work needed to turn the current research draft into a d
 
 ## Source artifacts
 
-1. Obtain the original 4 MiB flash dump and the 16 MiB address-space probe from the maintainer's private archive.
-2. Record SHA-256, file size, dump tool version, FDL hash, host OS and exact command history.
-3. Compare the four 4 MiB windows of the 16 MiB probe byte-for-byte; do not rely only on a narrative claim.
-4. Keep a sealed, unmodified copy of the source files and perform analysis on working copies.
+1. Raw 4 MiB and 16 MiB files are now available and their hashes are recorded in `audit/validation-report.md`.
+2. The 16 MiB file is confirmed to contain four byte-identical 4 MiB quarters.
+3. Keep a sealed, unmodified private copy of both source files and perform analysis on working copies.
+4. For any future sample, also record the dump-tool version, FDL hash, host OS and exact command history.
 
 ## Container and decompression
 
-1. Pin the exact `spreadtrum_flash` revision and `fphelper` build used for the successful extraction.
-2. Record the build flags and any `LZMA_SPRD_HACK` selection.
-3. Re-run unpacking from raw input and compare all nine output hashes.
-4. Independently validate each chunk's start, length, output length, padding and trailer.
-5. Determine whether the three trailer bytes include a checksum, flags or padding; validate the checksum algorithm with known-answer tests.
-6. Compare the extracted layout with `bzpwork` and `UniFlash` without copying their code.
+1. The upstream decoder source file is referenced and its Git blob SHA is recorded in `REFERENCES.md` [R18].
+2. The helper selects the Spreadtrum `LZMA_SPRD_HACK` decoding path and is separately licensed under the upstream Unlicense.
+3. Reproduction from both raw input sizes passed; all nine output hashes and byte-for-byte comparisons passed.
+4. All 1,173 chunk offsets, headers, declared output sizes and terminal spans have been checked; every chunk decodes to its declared length.
+5. The LZMA chunk header is now parsed as properties, dictionary size, 64-bit output size, zero sentinel and four range-coder initialization bytes. No separate per-chunk checksum has been established.
+6. Compare the extracted layout with `bzpwork` and UniFlash without copying their code.
 
 ## CPU and firmware layout
 
@@ -58,4 +58,4 @@ This chapter records the work needed to turn the current research draft into a d
 
 ## Release gates
 
-A future version should not be labelled “complete” until raw-input provenance, decompression determinism, dataset regeneration, privacy review, third-party license inventory and independent technical review are all documented.
+The raw-to-image extraction and raw-derived chunk/BPB regeneration are now reproducible. A future version should not be labelled “complete” until the remaining interpretive datasets, privacy review, third-party license inventory, silicon-level register review and legal/publication questions are independently reviewed.
