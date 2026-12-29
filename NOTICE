@@ -1,0 +1,51 @@
+NOTICE — MIXX A200 Elite firmware analysis
+==========================================
+
+Scope and provenance
+--------------------
+This repository documents a static analysis of firmware attributed to a
+MIXX A200 Elite handset and Spreadtrum SC6531-family hardware. The original
+analysis notes report that a personally owned handset was read with the
+open-source spreadtrum_flash tooling. The two archives supplied for this
+audit contain a public analysis package and a private decompressed-image
+package; they do not contain the original raw 4 MiB or 16 MiB flash dumps.
+The decompressed files match the hashes in extracted/manifest.txt.
+
+Firmware and third-party rights
+--------------------------------
+No original raw firmware dump or decompressed firmware image is intentionally
+included in this public package. Firmware may contain copyrighted code,
+software components, resources, recordings, fonts, images, data and other
+materials belonging to Spreadtrum/UNISOC, the handset OEM, or third parties.
+The repository maintainer does not claim ownership of those materials and
+does not grant rights to them.
+
+Public-release minimization
+---------------------------
+Full firmware string inventories, raw NV record bytes, detailed user-volume
+file listings and paired-device artifacts from the earlier draft have been
+removed. No IMEI, IMSI, ICCID, contact, message, user file content or paired
+device identity is intentionally published. The remaining short technical
+excerpts and metadata must still be reviewed for rights and privacy concerns
+before public release.
+
+License scope
+-------------
+- Original code under scripts/: GNU GPL-3.0-or-later (see LICENSE).
+- Original report text and original non-software datasets: CC BY-SA 4.0
+  (see LICENSE-CC-BY-SA-4.0.txt).
+- Third-party tools/references, firmware-derived material and personal data
+  are excluded from those grants. See LICENSE-GUIDE.md, CREDITS.md and
+  THIRD_PARTY_NOTICES.md.
+
+This notice is not a legal opinion and does not certify that publication of
+every fact or excerpt is lawful in every jurisdiction. The legal status of
+reverse-engineering and redistribution must be evaluated for the specific
+facts, materials and jurisdiction. Obtain qualified legal advice where
+necessary.
+
+Trademarks
+----------
+MIXX, Spreadtrum, UNISOC, GigaDevice, ThreadX, Capstone and other product or
+project names are used only to identify the subject or credit upstream work.
+No endorsement or affiliation is implied.

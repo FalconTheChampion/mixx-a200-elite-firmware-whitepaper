@@ -1,0 +1,35 @@
+# Raw firmware and decompressed images — never commit
+*.bin
+*.pac
+*.img
+*.elf
+*.rom
+*.hex
+*4MiB*
+*16MiB*
+*decompressed*PRIVATE*
+private/
+firmware/
+dumps/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Additional private dump formats and working archives
+*.raw
+*.dump
+*.flash
+*PRIVATE*
+*private*
+
+# Private archives and local secrets
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+.env
+.env.*
+!.env.example

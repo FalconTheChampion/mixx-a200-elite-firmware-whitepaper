@@ -1,0 +1,5 @@
+# Dependency for the historical exploratory disassembly scripts.
+# This requirements file is project documentation (CC BY-SA 4.0);
+# it does not change Capstone or Python licensing.
+# Required by legacy exploratory disassembly scripts
+capstone>=5.0,<6.0

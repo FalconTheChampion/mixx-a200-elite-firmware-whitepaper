@@ -1,0 +1,21 @@
+clock_name,frequency,notes
+CLK_32K,32.768 kHz,"low-power sleep clock, RTC domain"
+26M_XTL,26 MHz,main crystal oscillator
+MPLL,-,main PLL
+CLK_624M,624 MHz,PLL output
+CLK_312M,312 MHz,CPU max frequency
+CLK_249M6,249.6 MHz,CPU frequency step
+CLK_208M,208 MHz,CPU frequency step
+CLK_156M,156 MHz,bus frequency
+CLK_124M8,124.8 MHz,derived
+CLK_104M,104 MHz,CPU frequency step
+CLK_89M1,89.1 MHz,UART-friendly frequency
+CLK_78M,78 MHz,derived
+CLK_62M4,62.4 MHz,derived
+CLK_48M,48 MHz,USB clock
+CLK_26M_MPLL,26 MHz (PLL-derived),clock domain
+CLK_24M,24 MHz,derived
+CLK_13M_MPLL,13 MHz (PLL-derived),clock domain
+CLK_12M,12 MHz,derived
+CLK_6.5M_MPLL,6.5 MHz (PLL-derived),clock domain
+CLK_48K,48 kHz,audio sample clock

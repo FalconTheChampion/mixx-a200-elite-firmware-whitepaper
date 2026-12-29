@@ -1,0 +1,8 @@
+code,command,behavior (from FDL1 reverse engineering)
+0x00,BSL_CMD_CONNECT,"Host queries device; device replies with version string (""Spreadtrum Boot Block version 3.0"" area, 0x22 bytes)"
+0x01,BSL_CMD_START_DATA,Host sends download start: dest addr (r5=[ctx+4]) + size (r6=[ctx+8]) — used to stage FDL2 into PSRAM 0x0414DC00
+0x02/0x03,BSL_CMD_MID_DATA / END_DATA,Data chunks written to RAM via handler 0x13D56; state 4 = EXEC
+0x04,BSL_CMD_END_DATA / EXEC,"Jumps to downloaded image entry via 0x2CF60 (disable IRQs, remap, branch)"
+0x5A/0xA5,frame sync bytes,Packet framing: 0x7E sync bytes; 0x40-byte headers seen in FDL1 state machine
+USB,VID_1782 & PID_4D00,"USB download-mode identification (BSL over USB bulk, endpoints ep1-ep4-bulk)"
+UART,auto-baud,BSL over UART with auto baud detection; UART base 0x81021000 area

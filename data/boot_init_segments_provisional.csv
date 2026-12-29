@@ -1,0 +1,8 @@
+table_index,reported_source_flash_offset,reported_destination_address,reported_length,reported_operation,validation_status
+0,0x042970,0x04000000,0x00000010,copy,reported in prior analysis; raw flash not present in audit upload
+1,0x042980,0x040B0000,0x00005E2C,copy,reported in prior analysis; raw flash not present in audit upload
+2,0x0487AC,0x042E4A2C,0x0000C66C,lzdec3,reported in prior analysis; raw flash not present in audit upload
+3,0x04D048,0x40000000,0x000005E8,copy,reported in prior analysis; raw flash not present in audit upload
+4,,0x042F1098,0x00098C7C,zero,reported in prior analysis; raw flash not present in audit upload
+5,,0x400005E8,0x000010D4,zero,reported in prior analysis; raw flash not present in audit upload
+6,,0x40002000,0x00008000,zero,reported in prior analysis; raw flash not present in audit upload

@@ -1,0 +1,5 @@
+region_start,region_end,reported_purpose,status,privacy_note
+0x3A8000,0x3B8000,NV/calibration area (reported copy A),provisional; boundaries require raw-dump recheck,"No payload bytes, item IDs, identifiers, contacts, or configuration values published"
+0x3B8000,0x3D0000,NV-related area (reported),provisional; previous parser produced noisy false-positive records,"No payload bytes, item IDs, identifiers, contacts, or configuration values published"
+0x3D0000,0x3E5000,NV/calibration area (reported copy B),provisional; boundaries require raw-dump recheck,"No payload bytes, item IDs, identifiers, contacts, or configuration values published"
+0x3E5000,0x3EC000,NV/product configuration area (reported copy C),provisional; boundaries require raw-dump recheck,"No payload bytes, item IDs, identifiers, contacts, or configuration values published"

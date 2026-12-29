@@ -1,0 +1,13 @@
+start,end,size,name,description
+0x000000,0x042970,272752,ps.bin,"Boot block / FDL1 ""Spreadtrum Boot Block v3.0"" (XIP ARM code, tables, init data)"
+0x042970,0x04D630,44224,ps init data,Boot init segments (copy/lzdec3/zero) + padding
+0x04D630,0x2889DC,2339756,user BZP,"DRPS archive: ""user"" block (CAPN, 856 LZMA-SPRD chunks)"
+0x2889DC,0x381D00,1020708,rsrc BZP,"DRPS archive: ""rSso"" resources block (CAPN, 317 LZMA-SPRD chunks)"
+0x323D8C,0x381D00,384884,kern BZP,"DRPS archive: ""IMAG"" kernel block (1 block)"
+0x381D00,0x382000,768,end markers,Firmware end markers / padding
+0x382000,0x3A8000,155648,erased,Erased flash (0xFF)
+0x3A8000,0x3D0000,163840,NV #1,"Non-volatile data: audio profiles, calibration, APN provisioning"
+0x3D0000,0x3E5000,86016,NV #2 (backup),"Second NV copy (audio profiles, calibration)"
+0x3E5000,0x3EC000,28672,NV #3,"Third NV copy (product info, APN)"
+0x3EC000,0x3FD000,69632,FAT12 filesystem,"User data partition (""SPRD NO NAME FAT12"")"
+0x3FD000,0x400000,12288,FAT12 tail / misc,"Filesystem tail, ENVSET.INI, wallpaper data"

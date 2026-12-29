@@ -1,0 +1,12 @@
+start,end,description
+0x00000000,0x00400000,"reported NOR XIP window (4 MiB); 4x alias in 16 MiB probe claimed by earlier analysis, raw probe not present in audit"
+0x00400000,0x00440000,IRAM internal SRAM 256 KiB (remapped to 0x0 at boot; FDL1 executes here)
+0x01000000,0x01001000,"Boot SRAM 4 KiB (BootROM handoff flags, e.g. 0x10000FE0 boot flag)"
+0x04000000,0x043C0000,"PSRAM 3.75 MiB (main RAM; kern at 0x04000100, app above)"
+0x043C0000,0x043CB000,PSRAM reserved hole 44 KiB
+0x043CB000,0x04400000,PSRAM extended region 212 KiB
+0x08000000,0x08500000,DSP/shared memory window 1 (5 MiB mapped @ 0x043CB000)
+0x08500000,0x08900000,DSP/shared memory window 2 (4 MiB mapped @ 0x40002000)
+0x20500000,0x20501000,AHB2APB bridge / IRQ controller (INTC) + chip ID reg 0x205003FC
+0x40000000,0x40003000,"DSP mailbox / shared control area (0x400005E8 mail, 0x40002000)"
+0x80000000+,-,Peripheral MMIO space (see mmio_address_candidates.csv)

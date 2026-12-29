@@ -1,0 +1,2 @@
+reported_flash_offset,reported_format,reported_sector_size,reported_cluster_size,status,privacy_note
+0x3EC3D9,FAT12-like user volume,512 bytes,1 sector/cluster,provisional; volume structures were not independently reparsed in this audit,"No filenames, directory-entry bytes, timestamps, paired-device records, or file contents published"

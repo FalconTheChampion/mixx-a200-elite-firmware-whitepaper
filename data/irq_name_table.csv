@@ -1,0 +1,49 @@
+table_slot,name_label,notes,evidence_type,confidence_note
+0,SPECIAL,special / unused,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+1,TB_SOFT_INT,software interrupt,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+2,TB_COMMRX_INT,host->DSP comm RX,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+3,TB_COMMTX_INT,DSP->host comm TX,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+4,TB_TIMER0_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+5,TB_TIMER1_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+6,TB_TIMER2_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+7,TB_TIMER3_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+8,TB_TIMER4_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+9,TB_TIMER5_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+10,TB_GPIO_EICDBC_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+11,TB_EIC_SYNC_ASYNC_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+12,TB_KPD_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+13,TB_I2C0_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+14,TB_I2C1_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+15,TB_I2C2_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+16,TB_AUD_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+17,TB_SIM0_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+18,TB_UART0_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+19,TB_UART1_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+20,TB_UART2_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+21,TB_DSP_INT,DSP mailbox,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+22,TB_LCDC_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+23,TB_GEA_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+24,TB_SYST_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+25,TB_SPI0_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+26,TB_SPI1_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+27,TB_BM0_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+28,TB_BM1_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+29,TB_BM2_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+30,TB_BM3_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+31,TB_DMA_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+32,NO_DEFINE_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+33,TB_VBC_INT,VoiceBand Codec,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+34,TB_ADI_INT,ADI analog-die interface,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+35,TB_ANA_INT,analog die (charger/PMIC events),48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+36,TB_USB_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+37,TB_DCAM_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+38,TB_IIS_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+39,TB_SDIO_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+40,TB_ARM7_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+41,TB_ARM7_TIMER_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+42,TB_MIDI_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+43,TB_FM_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+44,TB_ZIP0_INT,ZIP HW engine 0 (deflate),48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+45,TB_ZIP1_INT,ZIP HW engine 1 (deflate),48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+46,TB_SFC_INT,,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number
+47,ARM7_WDG_INT,ARM7 watchdog,48-entry name-table sequence,table ordinal only; not independently established as silicon IRQ number

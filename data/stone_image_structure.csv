@@ -1,0 +1,12 @@
+structure,flash_offset,description
+TRAPGAMI,0x0003E8,s_download_file_config header: kern=0x323D8C user=0x4D630
+HGAM.CFS,0x000468,"Flash chip select info: CS0 JEDEC 0xC86016 (GigaDevice), 4 MiB"
+init_table,0x000554,Boot segment init table (copy / lzdec3 / zero ops)
+memory_map,0x02DCC8,SoC memory region descriptors
+pinmap,0x02FFCC,GPIO pin multiplexing table
+devices_tab,0x0308C4,Device/bus tree (chip SC6531): 50 modules
+DRPS #1,0x04D630,"BZP archive: blocks ""user"" + ""rSso"""
+CAPN user,0x04D640,"NPAC container: 856 chunks -> user.bin (3,504,272 B)"
+CAPN rSso,0x2889DC,"NPAC container: 317 chunks -> rsrc.bin (1,296,724 B)"
+DRPS #2,0x323D8C,"BZP archive: block ""IMAG"" (kernel)"
+keymap,0x04099DCC,NOTE: keymap at RAM 0x4099DCC (from decompressed data)

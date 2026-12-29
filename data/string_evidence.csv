@@ -1,0 +1,16 @@
+excerpt,category,why_included,qualification
+TRAPGAMI,container marker,flash structure marker,short identifier; source offset reported as 0x3E8
+DRPS,archive marker,stone-image structure,short identifier; byte order/semantics described in report
+COLB,block-table marker,stone-image structure,short identifier; format interpretation follows prior-art references
+CAPN,compressed-container marker,chunked compression container,short identifier; format interpretation requires source dump to reproduce
+SC6531,chip-family marker,silicon family identification,firmware string; chip ID claim is separately reported
+Spreadtrum Boot Block version 3.0,boot banner,FDL1 identification,short excerpt; do not infer exact build provenance from banner alone
+TX_READY,RTOS state marker,ThreadX-family identification,short technical token
+TX_SUSPENDED,RTOS state marker,ThreadX-family identification,short technical token
+LZMA,module label,compression engine naming,appears in extracted module/interrupt names
+LZMA1,module label,compression engine naming,appears in extracted module/interrupt names
+ZIP0,module label,compression engine naming,appears in extracted module/interrupt names
+ZIP1,module label,compression engine naming,appears in extracted module/interrupt names
+WATCHDOG,module label,peripheral naming,short technical token
+CHGRWDG,module label,peripheral naming,short technical token
+SYSCOUNT,module label,peripheral naming,short technical token

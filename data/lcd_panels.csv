@@ -1,0 +1,11 @@
+lcd_controller_id,init_data_addr (RAM),note
+0x008552,0x0409C6E8,supported panel (init sequence in RAM after boot init)
+0x009300,0x0409C5B0,supported panel (init sequence in RAM after boot init)
+0x009305,0x0409C888,supported panel (init sequence in RAM after boot init)
+0x009306,0x0409C8F0,supported panel (init sequence in RAM after boot init)
+0x009307,0x0409C820,supported panel (init sequence in RAM after boot init)
+0x009340,0x0409C958,supported panel (init sequence in RAM after boot init)
+0x009341,0x0409C750,supported panel (init sequence in RAM after boot init)
+0x003033,0x0409C7B8,supported panel (init sequence in RAM after boot init)
+0x000040,0x0409C618,supported panel (init sequence in RAM after boot init)
+0x008901,0x0409C680,supported panel (init sequence in RAM after boot init)

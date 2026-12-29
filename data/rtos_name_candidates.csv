@@ -1,0 +1,20 @@
+candidate_name,candidate_class,evidence_note
+System Timer Thread,thread-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+RTOS_Manage,thread/service-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+RTOS_Manage_Queue,queue-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+CLOCK MUTEX,mutex-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+CHIP_CLK_MUTEX,mutex-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+Flash OPERATION SEMAPHORE,semaphore-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+Q_CHGMNG_SRV,queue/service-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+CHGMNG_SRV,service-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+AUDIO_HAL_TASK,task-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+Q_AUDIO_HAL_TASK,queue-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+FREQ_CHNG_EVENT,event-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+T_P_CHNG_FREQ,task-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+GPIO_ZEROINT_TIMER,timer-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+GPIO_Shaking_Timer,timer-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+USBTMR0,timer-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+MMI Deadloop Check Timer,timer-like,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+hisr0,interrupt-deferred-work marker,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+hisr1,interrupt-deferred-work marker,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
+hisr2,interrupt-deferred-work marker,short printable token(s) observed in the supplied prior string analysis; not proof of a live RTOS object
