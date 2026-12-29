@@ -2,7 +2,7 @@
 
 ## Identification method
 
-The prior analysis identifies the platform as a Spreadtrum SC6531-family device from three kinds of clues: chip-family strings, a reported comparison against chip-ID value `0x65310001` at a candidate identification register (`0x205003FC`), and a device/module table containing an `SC6531` label. The raw flash image was not part of the audit uploads, so this review verifies the decompressed-image hashes only; it does not re-run those raw-offset checks.
+The raw 4 MiB image is now available and independently confirms the boot-image marker, code and device-table regions described by the earlier analysis. The reported SC6531-family identity is supported by the device/module table's `SC6531` label and a candidate code path comparing chip-ID value `0x65310001` at `0x205003FC`. The exact silicon stepping and vendor interpretation still require primary documentation.
 
 The reported chip-ID mapping is `0x65310000` → SC6531 and `0x65310001` → SC6531DA. Treat that mapping as a finding of the original analysis, not a vendor-confirmed specification. No SC6531DA datasheet or vendor register manual was supplied.
 
@@ -26,7 +26,7 @@ The presence of a module name does not prove that the corresponding peripheral i
 
 ## NOR chip identification
 
-The original analysis reports JEDEC ID `0xC86016` and associates it with a 4 MiB GigaDevice GD25Q16-family part. The ID/part mapping and exact suffix should be checked against the flash manufacturer datasheet before ordering replacements or assuming erase geometry. No vendor datasheet was supplied or used in this report.
+The raw `HGAM.CFS` record at `0x468` contains the three JEDEC bytes `C8-60-16` and a configured capacity field of `0x00400000` (4 MiB). The NOR parameter table at `0x60` contains a matching entry. U-Boot's SPI NOR ID table maps `0xC86016` to the GD25LQ32 family [R16], and GigaDevice identifies GD25LQ32D as a 32-Mbit device [R15]. The earlier `GD25Q16CS` label was incorrect. The raw identifier does not determine the exact suffix, package or physical marking, so the repository now says **GD25LQ32 family candidate**, not an exact part number.
 
 ## Display configurations
 
@@ -34,6 +34,6 @@ Ten panel/controller identifiers are listed in `data/lcd_panels.csv`. They are t
 
 ## Confidence summary
 
-- **Higher confidence:** the provided firmware images have the reported sizes and matching hashes; firmware contains SC6531-family and Spreadtrum-related markers.
+- **Higher confidence:** the raw 4 MiB file and four repeated 4 MiB quarters in the 16 MiB probe were verified; the `C8-60-16`/4 MiB flash descriptor and major container/chunk metadata are present in raw bytes.
 - **Moderate confidence:** SC6531DA identity and the described memory/peripheral architecture, based on the previous raw-image analysis.
 - **Open:** exact CPU core, full DSP architecture, flash suffix, peripheral bonding and board-specific electrical behavior.

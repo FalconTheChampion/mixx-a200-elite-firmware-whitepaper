@@ -1,12 +1,20 @@
 structure,flash_offset,description
-TRAPGAMI,0x0003E8,s_download_file_config header: kern=0x323D8C user=0x4D630
-HGAM.CFS,0x000468,"Flash chip select info: CS0 JEDEC 0xC86016 (GigaDevice), 4 MiB"
-init_table,0x000554,Boot segment init table (copy / lzdec3 / zero ops)
-memory_map,0x02DCC8,SoC memory region descriptors
-pinmap,0x02FFCC,GPIO pin multiplexing table
-devices_tab,0x0308C4,Device/bus tree (chip SC6531): 50 modules
-DRPS #1,0x04D630,"BZP archive: blocks ""user"" + ""rSso"""
-CAPN user,0x04D640,"NPAC container: 856 chunks -> user.bin (3,504,272 B)"
-CAPN rSso,0x2889DC,"NPAC container: 317 chunks -> rsrc.bin (1,296,724 B)"
-DRPS #2,0x323D8C,"BZP archive: block ""IMAG"" (kernel)"
-keymap,0x04099DCC,NOTE: keymap at RAM 0x4099DCC (from decompressed data)
+nor_parameter_table,0x000060,"24 fixed 32-byte records; first three low-byte fields align with manufacturer/type/capacity codes; raw remaining fields preserved in flash_chips_supported.csv"
+TRAPGAMI,0x0003E8,"Download-file configuration; imag=0x00323D8C (kernel archive), rsso=0x0004D630 (user/resources archive)"
+HGAM.CFS,0x000468,"Flash configuration record: JEDEC bytes C8-60-16 and configured capacity 0x00400000 bytes"
+init_table_candidate,0x000554,"Prior analysis identifies an init-segment table here; table semantics still require careful independent decoding"
+memory_map,0x02DCC8,"SoC memory region descriptors (reported offsets; interpretation remains candidate-level)"
+pinmap,0x02FFCC,"GPIO pin-multiplexing table (reported offset)"
+devices_tab,0x0308C4,"Device/bus registry candidate table (reported 50 records; semantic fields need further validation)"
+IRQ_name_table,0x042568,"48-entry interrupt-name table reported by earlier analysis; table-slot labels are not hardware IRQ numbers"
+DRPS1_header,0x04D630,"DRPS archive header; block-directory offset resolves to 0x323D64 and block count is 2"
+CAPN_user,0x04D640,"User NPAC/CAPN container; 856 chunks; decompressed output-size fields sum to 3,504,272 bytes"
+CAPN_user_offset_table,0x287C7C,"856 little-endian relative offsets; all entries match the public chunk CSV and raw flash"
+CAPN_rSso,0x2889DC,"rSso resource CAPN container; 317 chunks; output-size fields sum to 1,296,724 bytes"
+CAPN_rSso_offset_table,0x323870,"317 little-endian relative offsets; all entries match the public chunk CSV and raw flash"
+DRPS1_block_directory,0x323D64,"Two COLB records; user block offset 0x10/packed span 0x23B39C; rSso block offset 0x23B3AC/packed span 0x9B388"
+DRPS2_header,0x323D8C,"DRPS archive header for one IMAG kernel block; block-directory offset resolves to 0x381D00"
+IMAG_kernel_payload,0x323D9C,"Kernel block payload; packed size 0x5DF64; output-size field 0xAAC00 matches kern.bin length"
+DRPS2_block_directory,0x381D00,"COLB/IMAG kernel block descriptor"
+FAT12_volume,0x3EC3D6,"FAT12 BPB with EB 3C 90 jump, SPRD OEM, 512-byte sectors, 154 sectors, and 0x55AA signature"
+keymap,0x04099DCC,"RAM address reported for keymap-related data; this is not a raw flash offset"

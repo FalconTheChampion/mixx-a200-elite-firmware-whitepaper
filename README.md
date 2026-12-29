@@ -2,13 +2,15 @@
 
 A static-analysis research dossier for firmware attributed to the MIXX A200 Elite keypad phone and the Spreadtrum SC6531DA family.
 
-> **Research draft.** This is not a source-code decompilation, a vendor datasheet, a security certification, a legal clearance opinion, or yet a fully reproducible build. The raw 4 MiB/16 MiB dump files were not included in the archives audited for this release.
+> **Research draft.** This is not a source-code decompilation, a vendor datasheet, a security certification, a legal clearance opinion, or yet a fully reproducible build. The raw 4 MiB and 16 MiB dumps were supplied separately for a follow-up audit and remain excluded from this public repository.
 
 ## At a glance
 
 - **9 decompressed image/segment files** are recorded in the private-image manifest. All nine hashes match the public manifest.
-- The prior analysis reports a Spreadtrum **stone-image** structure and **1,173** chunk rows: 856 user-image chunks and 317 resource chunks.
+- The raw follow-up audit confirms the Spreadtrum **stone-image** markers, 856 user chunks and 317 resource chunks. All 1,173 relative offsets and recorded chunk-header fields match the raw 4 MiB image.
 - The compression and container findings are cross-referenced against independent projects including `spreadtrum_flash`, `bzpwork` and `UniFlash`.
+- The 16 MiB probe is exactly four byte-identical copies of the 4 MiB dump. This establishes the captured unique-data span; it does not by itself prove the physical chip marking.
+- The NOR descriptor records JEDEC bytes `C8-60-16` and a 4 MiB configured size; public references map this ID to the GD25LQ32 family. Exact part suffix/package remains unconfirmed.
 - Address, device-tree and interrupt-table datasets are explicitly marked as **candidates**, not silicon-certified register maps.
 - Raw NV payloads, full string inventories and user filesystem metadata from the original draft have been removed from this public package.
 
@@ -76,6 +78,6 @@ Use Python 3.10 or newer for the package verifier:
 python scripts/verify_release.py --repo . --images-dir /path/to/private/decompressed-images
 ```
 
-This verifies the nine SHA-256 values in `extracted/manifest.txt` and checks public-package hygiene. It does **not** recreate decompression, reparse the raw flash, or prove the accuracy of every CSV. The historical scripts in `scripts/legacy-exploratory/` contain machine-specific paths and are not advertised as a working end-to-end pipeline.
+This verifies the nine SHA-256 values in `extracted/manifest.txt` and checks public-package hygiene. The separate raw-dump audit additionally verifies the chunk-offset tables and chunk headers; it does **not** recreate LZMA-SPRD decompression or prove every hardware interpretation. The historical scripts in `scripts/legacy-exploratory/` contain machine-specific paths and are not advertised as a working end-to-end pipeline.
 
 See [`reports/18-audit-and-publication-checklist.md`](reports/18-audit-and-publication-checklist.md) for the detailed result of the archive audit.

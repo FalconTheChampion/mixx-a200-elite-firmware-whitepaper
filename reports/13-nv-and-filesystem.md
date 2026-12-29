@@ -8,15 +8,15 @@ No IMEI, IMSI, ICCID, phone number, contact, message, paired-device name, Wi-Fi 
 
 ## NV region summary
 
-`data/nv_region_summary.csv` preserves only broad ranges reported by the previous analysis. Those boundaries and the duplicate-copy relationships remain provisional because the original raw flash dump was not present in the audit uploads. The record parser must be redesigned to validate each record's length, bounds, duplicate ID fields and checksum before any item-level dataset is released.
+`data/nv_region_summary.csv` now records two raw-verified, non-erased candidate spans (`0x3A8000–0x3D0000` and `0x3D0000–0x3E5000`) plus a separate unclassified tail area (`0x3E5000–0x3EC3D6`). These are range classifications only; no item-level parsing was done in this pass, and no byte-for-byte backup relationship is claimed. The record parser must validate each record's length, bounds, duplicate ID fields and checksum before any item-level dataset is released.
 
 The previous analysis noted audio, charging, calibration and network-profile configuration strings. Specific APNs, IP addresses, URLs, service numbers and other configuration values have been omitted because they are unnecessary to explain the storage architecture and may be device- or region-specific.
 
 ## FAT-like user volume
 
-The prior analysis placed a FAT12-like user volume near flash offset `0x3EC3D9`, with an OEM string reported as `SPRD`. `data/fat_volume_summary.csv` records only this high-level observation. The original directory-entry table has been removed; it is not needed to establish that a user-data area was present.
+The raw dump contains a FAT12 BPB beginning at `0x3EC3D6` (three bytes before the earlier reported offset). It has a valid `EB 3C 90` jump, `SPRD` OEM field and `0x55AA` boot signature. The BPB declares 512-byte sectors, one sector per cluster, one reserved sector, one FAT, 512 root entries, one sector per FAT and 154 total sectors. This yields a 78,848-byte volume ending at `0x3FF7D6`. The geometry is now recorded in `data/fat_volume_summary.csv`.
 
-No public claim is made here about the complete file tree, exact volume capacity, or filesystem integrity. These require a fresh parse of the raw flash with a standards-compliant FAT parser and comparison against the on-device volume structures.
+The original directory-entry table remains removed. No filenames, timestamps, file contents or personal records are published. The BPB is validated, but full directory and file-chain integrity has not been tested in this report.
 
 ## Keymap
 

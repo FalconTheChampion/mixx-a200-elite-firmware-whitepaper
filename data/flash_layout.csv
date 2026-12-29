@@ -1,13 +1,15 @@
 start,end,size,name,description
-0x000000,0x042970,272752,ps.bin,"Boot block / FDL1 ""Spreadtrum Boot Block v3.0"" (XIP ARM code, tables, init data)"
-0x042970,0x04D630,44224,ps init data,Boot init segments (copy/lzdec3/zero) + padding
-0x04D630,0x2889DC,2339756,user BZP,"DRPS archive: ""user"" block (CAPN, 856 LZMA-SPRD chunks)"
-0x2889DC,0x381D00,1020708,rsrc BZP,"DRPS archive: ""rSso"" resources block (CAPN, 317 LZMA-SPRD chunks)"
-0x323D8C,0x381D00,384884,kern BZP,"DRPS archive: ""IMAG"" kernel block (1 block)"
-0x381D00,0x382000,768,end markers,Firmware end markers / padding
-0x382000,0x3A8000,155648,erased,Erased flash (0xFF)
-0x3A8000,0x3D0000,163840,NV #1,"Non-volatile data: audio profiles, calibration, APN provisioning"
-0x3D0000,0x3E5000,86016,NV #2 (backup),"Second NV copy (audio profiles, calibration)"
-0x3E5000,0x3EC000,28672,NV #3,"Third NV copy (product info, APN)"
-0x3EC000,0x3FD000,69632,FAT12 filesystem,"User data partition (""SPRD NO NAME FAT12"")"
-0x3FD000,0x400000,12288,FAT12 tail / misc,"Filesystem tail, ENVSET.INI, wallpaper data"
+0x000000,0x042970,272752,ps.bin,"Boot block / FDL1 image; ends at the first boot-init payload area"
+0x042970,0x04D630,44224,boot_init_area,"Boot init payloads and intervening data; individual init-table interpretation remains provisional"
+0x04D630,0x2889DC,2339756,DRPS1_user_block,"DRPS archive header at 0x04D630 plus user CAPN block; user CAPN offset table is 0x287C7C–0x2889DC"
+0x2889DC,0x323D64,635784,DRPS1_rSso_block,"rSso CAPN block; 317-entry relative-offset table is 0x323870–0x323D64"
+0x323D64,0x323D8C,40,DRPS1_block_directory,"Two COLB directory entries for user and rSso blocks; end of DRPS archive 1"
+0x323D8C,0x323D9C,16,DRPS2_header,"DRPS header for the single IMAG kernel block"
+0x323D9C,0x381D00,384868,IMAG_kernel_payload,"Kernel block payload; packed span ends at its COLB directory at 0x381D00"
+0x381D00,0x382000,768,kernel_directory_and_padding,"COLB/IMAG directory data and remaining padding"
+0x382000,0x3A8000,155648,erased_region,"Verified all bytes are 0xFF"
+0x3A8000,0x3D0000,163840,NV_candidate_A,"Non-volatile/configuration candidate region; item boundaries and record schema are not confirmed"
+0x3D0000,0x3E5000,86016,NV_candidate_B,"Non-volatile/configuration candidate region; do not assume it is a byte-for-byte backup of region A"
+0x3E5000,0x3EC3D6,29654,unclassified_tail_data,"Contains non-erased spans; previous NV #3 classification is not established"
+0x3EC3D6,0x3FF7D6,78848,FAT12_volume,"BPB begins at 0x3EC3D6; 154 sectors × 512 bytes; directory entries and file contents intentionally not published"
+0x3FF7D6,0x400000,2090,unclassified_final_tail,"Bytes after the BPB-declared FAT12 volume; contents not classified in this pass"

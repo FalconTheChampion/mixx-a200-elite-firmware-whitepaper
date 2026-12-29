@@ -45,7 +45,7 @@ The public archive contained 56 ZIP entries and 21 CSV files before this revisio
 
 ## Remaining blockers before calling this a release-ready public repo
 
-- The raw 4 MiB and 16 MiB dumps were not part of the audited upload; raw dump hashes and offset claims need independent verification.
+- At the time of the initial archive audit, raw dumps were unavailable. A follow-up raw-image audit on 30 December 2026 has now verified the raw file hashes, exact 4x repetition, major DRPS/CAPN positions and all 1,173 chunk offsets/header fields.
 - The old analysis scripts are not an end-to-end reproducible pipeline.
 - No vendor SC6531DA register manual, flash datasheet, board schematic or firmware redistribution grant was supplied.
 - The legal status of all firmware-derived technical metadata and short excerpts has not been professionally reviewed.
@@ -53,11 +53,27 @@ The public archive contained 56 ZIP entries and 21 CSV files before this revisio
 
 ## Checklist for the maintainer
 
-- [ ] Re-run all raw-input hash and mirror checks from the original dump files.
+- [x] Re-run raw-input hash and mirror checks from the original dump files (follow-up audit: passed).
 - [ ] Verify that no `.bin`, `.pac`, `.img`, `.elf`, `.hex`, `.rom`, raw dump or private archive is committed.
-- [ ] Run `scripts/verify_release.py` against the private decompressed-image directory.
+- [x] Run `scripts/verify_release.py` against the private decompressed-image directory (manifest and package-hygiene checks passed).
+- [ ] Rebuild and run the Spreadtrum-specific LZMA-SPRD decoder from the raw 4 MiB dump and compare all nine generated image/segment hashes.
 - [ ] Review every file under `data/` and `reports/` for accidental personal data.
 - [ ] Check all external references and licenses at the time of public release.
 - [ ] Have rights and publication questions reviewed by a qualified legal professional.
 - [ ] Have the register/boot claims independently reviewed by an embedded-systems researcher.
 - [ ] Only then change the project status from “research draft” to “reviewed release”.
+
+
+## Follow-up raw-image audit — 30 December 2026
+
+The original 4 MiB and 16 MiB raw dumps were supplied after the initial archive audit. This enabled direct verification of their SHA-256 hashes and the four identical 4 MiB quarters in the 16 MiB probe. The audit also verified the two CAPN relative-offset tables (856 user offsets and 317 rSso offsets), every listed chunk header field, the corrected terminal chunk spans, and the FAT12 BPB at `0x3EC3D6`.
+
+The follow-up exposed additional errors in the first reviewed package:
+- `flash_layout.csv` mislabeled the resource range and overlapped the kernel range.
+- `flash_chips_supported.csv` was decoded with the wrong record stride/field layout; the actual table is 24 records of 32 bytes beginning at `0x60`.
+- `build_info.csv` called `0xC86016` a `GD25Q16CS`; independent references map it to the GD25LQ32 family.
+- The third NV copy label was not supported by the raw region boundaries.
+- The FAT12 BPB begins at `0x3EC3D6`, three bytes before the earlier reported offset, and its volume ends at `0x3FF7D6`.
+- The last chunk sizes were zero in the old CSV; they are now calculated to the offset-table boundaries.
+
+These corrections improve raw-layout and container confidence. They do not make the old exploratory scripts an end-to-end reproducible extraction pipeline, and they do not establish a legal right to redistribute firmware-derived material.

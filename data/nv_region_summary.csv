@@ -1,5 +1,4 @@
 region_start,region_end,reported_purpose,status,privacy_note
-0x3A8000,0x3B8000,NV/calibration area (reported copy A),provisional; boundaries require raw-dump recheck,"No payload bytes, item IDs, identifiers, contacts, or configuration values published"
-0x3B8000,0x3D0000,NV-related area (reported),provisional; previous parser produced noisy false-positive records,"No payload bytes, item IDs, identifiers, contacts, or configuration values published"
-0x3D0000,0x3E5000,NV/calibration area (reported copy B),provisional; boundaries require raw-dump recheck,"No payload bytes, item IDs, identifiers, contacts, or configuration values published"
-0x3E5000,0x3EC000,NV/product configuration area (reported copy C),provisional; boundaries require raw-dump recheck,"No payload bytes, item IDs, identifiers, contacts, or configuration values published"
+0x3A8000,0x3D0000,NV/configuration candidate A,"raw region contains structured non-erased data; item schema and exact copy relationship not established","No payload bytes, item IDs, identifiers, contacts, messages, or configuration values published"
+0x3D0000,0x3E5000,NV/configuration candidate B,"raw region contains structured non-erased data; not proven to be a byte-for-byte backup of candidate A","No payload bytes, item IDs, identifiers, contacts, messages, or configuration values published"
+0x3E5000,0x3EC3D6,Unclassified tail data,"contains non-erased spans; previous NV #3 label is not independently supported","No strings, payload bytes, identifiers, or configuration values published"

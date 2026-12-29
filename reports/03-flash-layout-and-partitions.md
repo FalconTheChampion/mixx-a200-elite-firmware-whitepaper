@@ -1,108 +1,82 @@
 # 03 — Flash Layout and the "Stone Image" Container
 
-## Physical vs. logical layout
+## 3.1 Raw-image verification
 
-The prior analysis reports a 4 MiB dump and a 16 MiB address-space probe, with four identical 4 MiB quarters. Neither raw dump was included in the two archives supplied for this audit, so this review cannot recompute the quarter hashes. Treat the 4 MiB physical-device conclusion as a reported interpretation pending verification against the original raw files and the flash datasheet.
+The follow-up audit inspected the uploaded `flash-4MiB.bin` and `flash-16MiB.bin` files directly.
 
-## Top-level 4 MiB map
+| File | Size | SHA-256 |
+|---|---:|---|
+| `flash-4MiB.bin` | 4,194,304 bytes | `24083962dda13e813cffef08fb1fe6eb732206cdbaf3e40194051f32172ff6a4` |
+| `flash-16MiB.bin` | 16,777,216 bytes | `1768dc560eaa341c70b707037ae12c84eddb0c250df12cb997ec742c9a1b31b4` |
 
-| Range | Content |
-|---|---|
-| `0x000000–0x042970` | **`ps.bin`** — boot block (FDL1) + embedded tables |
-| `0x042970–0x04D630` | boot init data (segments copied/lzdec3-decompressed/zeroed at startup) |
-| `0x04D630–0x2889DC` | **`user` BZP archive** (CAPN, 856 LZMA chunks → `user.bin` 3,504,272 B) |
-| `0x2889DC–0x323D8C` | **`rSso` resources** (CAPN, 317 chunks → `rsrc.bin` 1,296,724 B) |
-| `0x323D8C–0x381D00` | **`IMAG` kernel** BZP (1 block → `kern.bin` 699,392 B) |
-| `0x381D00–0x382000` | archive headers (`COLB`/`IMAG` at `0x381D00`) + end markers |
-| `0x382000–0x3A8000` | erased (0xFF) |
-| `0x3A8000–0x3E5000` | NV / calibration (3 copies of the audio/calibration/APN data) |
-| `0x3EC000–0x400000` | user FAT12 filesystem (OEM label `SPRD`, folders EBOOK/PHOTOS/MYMUSIC/VIDEO/VCARD/OTHERS/ALARM/SYSTEM) |
+The 16 MiB file consists of four byte-identical 4 MiB segments; each segment's SHA-256 equals the 4 MiB file's SHA-256. It therefore contains 4 MiB of unique captured data repeated four times. This proves the contents of the uploaded probe, but not the physical flash package marking by itself.
 
-## The stone image hierarchy
+The boot image begins with eight repeated ARM-style vector stubs (`LDR PC, [PC, #0x18]`). The raw image also contains `TRAPGAMI` at `0x3E8`, `HGAM.CFS` at `0x468`, `DRPS` at `0x4D630` and `0x323D8C`, `CAPN` at `0x4D640` and `0x2889DC`, `COLB` directory records, and an AMR marker. The offsets below were checked against the raw 4 MiB bytes.
 
-The container format ("stone image") nests four levels. All magic values
-below are little-endian on disk and read like reversed ASCII — a quirk of
-the original Spreadtrum packer.
+## 3.2 Non-overlapping 4 MiB flash map
 
-### 1. `TRAPGAMI` — download-file config (`s_download_file_config`)
+The earlier `flash_layout.csv` incorrectly allowed the resource range to overlap the kernel range. The corrected map below separates block payloads, directory records and padding. The rows are contiguous and non-overlapping.
 
-At flash `0x3E8`, the byte sequence `TRAP`+`GAMI` ("IMAGPART" reversed)
-introduces the image directory:
+| Start | End (exclusive) | Size | Region |
+|---:|---:|---:|---|
+| `0x000000` | `0x042970` | 272,752 | `ps.bin` / boot block |
+| `0x042970` | `0x04D630` | 44,224 | boot-init payload area |
+| `0x04D630` | `0x2889DC` | 2,339,756 | DRPS #1 header and user CAPN block |
+| `0x2889DC` | `0x323D64` | 635,784 | rSso CAPN block |
+| `0x323D64` | `0x323D8C` | 40 | DRPS #1 two-entry COLB directory |
+| `0x323D8C` | `0x323D9C` | 16 | DRPS #2 header |
+| `0x323D9C` | `0x381D00` | 384,868 | IMAG kernel block payload |
+| `0x381D00` | `0x382000` | 768 | kernel COLB metadata and padding |
+| `0x382000` | `0x3A8000` | 155,648 | erased (`0xFF`) region |
+| `0x3A8000` | `0x3D0000` | 163,840 | NV/configuration candidate A |
+| `0x3D0000` | `0x3E5000` | 86,016 | NV/configuration candidate B |
+| `0x3E5000` | `0x3EC3D6` | 29,654 | unclassified tail data |
+| `0x3EC3D6` | `0x3FF7D6` | 78,848 | FAT12 volume |
+| `0x3FF7D6` | `0x400000` | 2,090 | final padding |
 
-```
-+0x00  u32[2]  magic "TRAPGAMI"
-+0x08  u32      imag   = 0x00323D8C   offset of the kernel (IMAG) BZP archive
-+0x0C  u32      rsso   = 0x0004D630   offset of the resources/user BZP archive
-+0x10  u32      bdsp   = 0xFFFFFFFF   (unused)
-+0x14  u32      code   = 0xFFFFFFFF   (unused)
-+0x18  u32[24]  EX[24] = all 0xFF     (unused extension slots)
-```
+The full map is in `data/flash_layout.csv`. The region `0x382000–0x3A8000` was checked byte-for-byte and is all `0xFF`. The region `0x3E5000–0x3EC3D6` contains non-erased spans, but the available parser evidence does not justify calling it a third NV copy.
 
-### 2. `DRPS` — BZP archive header (`s_BzpFileHeader`)
+## 3.3 TRAPGAMI download-file configuration
 
-Each archive starts with bytes `DRPS` ("SPRD"):
+At `0x3E8`, the image contains the eight-byte marker `TRAPGAMI`. The two principal little-endian values following the marker are:
 
-```
-+0x00  u32  magic "DRPS" (a.k.a. SPRD)
-+0x04  u32  type           (0)
-+0x08  u32  blocks_offset  offset (from archive start) of the block-header table
-+0x0C  u32  n_blocks       number of blocks
-```
+- `imag = 0x00323D8C`: start of DRPS archive #2, containing the IMAG/kernel block.
+- `rsso = 0x0004D630`: start of DRPS archive #1, containing the user and rSso blocks.
 
-Two archives exist: `0x4D630` (user+rSso, 2 blocks) and `0x323D8C`
-(kernel, 1 block). Block headers (`COLB` = "BLOC") live at the **end** of
-each archive:
+The labels are retained as they appear in the structure. Do not infer that the `rsso` field points only to the resource CAPN: it points to the start of the combined user/resources DRPS archive.
 
-```
-COLB: +0x00 magic "COLB"   +0x04 id   +0x08 data_offset
-      +0x0C packed_size    +0x10 pac_size (uncompressed)
-```
+## 3.4 DRPS archive and COLB block directories
 
-Block IDs seen: `"user"` (`0x75736572`), `"rSso"` (`0x7253736F`),
-`"IMAG"` (`0x494D4147`).
+DRPS archive #1 begins at `0x4D630`. Its header records a block-directory relative offset of `0x2D6734` and a count of two. Adding the relative offset to the archive base gives the directory at `0x323D64`.
 
-### 3. `CAPN` — NPAC compressed container (`s_npacHeader`)
+The two 20-byte directory records at `0x323D64` and `0x323D78` have the `COLB` marker and reversed four-byte tags corresponding to `user` and `rSso`. Their observed relative block offsets and raw size/parameter fields are represented in `data/stone_image_structure.csv`. The field at `+0x10` is `0x1000` in both records; its precise semantics are not assumed here.
 
-```
-+0x00  u32  magic "CAPN" ("NPAC" reversed)
-+0x04  u32  flags                  (0)
-+0x08  u32  compressed_data_size   size of all chunk data (offset of the table)
-+0x0C  u32  n_blocks               number of chunks
-+0x10       chunk data (back-to-back)
-…           chunk offset table: n_blocks × u32, relative to CAPN header
-```
+DRPS archive #2 begins at `0x323D8C`. Its header records a one-block directory relative offset of `0x5DF74`, which resolves to `0x381D00`. The IMAG kernel payload starts at `0x323D9C`, has a packed span of `0x5DF64` bytes, and ends at the directory. The kernel descriptor's output-size field is `0xAAC00` (699,392 bytes), matching the supplied `kern.bin` length. The extra fields in the kernel directory descriptor are retained as raw data; they are not given undocumented meanings.
 
-### 4. LZMA chunks
+## 3.5 CAPN containers and verified chunk offset tables
 
-The prior parser records a 16-byte per-chunk prefix/metadata area followed by the LZMA-SPD payload. The reported fields are a properties byte (`0x5A`), a 32-bit dictionary size (`0x01000000`), a 64-bit output-size field, and three trailer/metadata bytes. The precise interpretation and checksum algorithm of those final three bytes remain unverified; do not label them as a CRC until the checksum is independently reproduced. See chapter 05 and `data/compression_chunks.csv`.
+The user CAPN header starts at `0x4D640`. Its relative chunk-offset-table pointer is `0x23A63C`, so the table starts at `0x287C7C`. It contains 856 little-endian 32-bit offsets relative to the CAPN header. The table ends exactly at `0x2889DC`, where the next CAPN container begins.
 
-Chunk inventory (all 1,173 rows in `data/compression_chunks.csv`):
+The rSso CAPN header starts at `0x2889DC`. Its relative chunk-offset-table pointer is `0x9AE94`, resolving to `0x323870`. It contains 317 little-endian 32-bit relative offsets and ends exactly at `0x323D64`, where the DRPS #1 block directory begins.
 
-| Container | Chunks | Uncompressed | Chunk stream region |
-|---|---|---|---|
-| `user` | 856 | 3,504,272 B | `0x4D650–0x287C7C` |
-| `rSso` | 317 | 1,296,724 B | `0x2889EC–0x323870` |
+All 856 user offsets and all 317 rSso offsets were compared with `data/compression_chunks.csv`; every entry matched the raw image. For every chunk, the fields recorded in the CSV also match the raw bytes: properties byte, dictionary-size field, 64-bit uncompressed-size field and three trailing metadata bytes. The first compressed payload byte is at chunk offset `+0x10`.
 
-## Inside `ps.bin`
+The terminal chunk spans, which had been recorded as zero in the earlier CSV because there was no next chunk row, are now calculated to the beginning of the relevant offset table:
+- user chunk 855: `0x287970–0x287C7C`, size `0x30C` (780 bytes);
+- rSso chunk 316: `0x323628–0x323870`, size `0x248` (584 bytes).
 
-The boot block itself embeds its own configuration tables — these are the
-tables FDL1 consults at boot (offsets are flash offsets):
+The uncompressed-size fields sum to 3,504,272 bytes for user and 1,296,724 bytes for rSso, matching the sizes of the supplied `user.bin` and `rsrc.bin`. This is a structural validation of the chunk table and headers; a fresh execution of the Spreadtrum-specific decoder from raw flash is still required for full decompression reproducibility.
 
-| Offset | Table |
-|---|---|
-| `0x60` | 24-entry supported NOR-flash chip table |
-| `0x3E8` | `TRAPGAMI` image directory |
-| `0x468` | `HGAM.CFS` flash chip-select info (JEDEC `0xC86016`, 4 MiB) |
-| `0x554` | boot **init segment table** (7 entries: copy / lzdec3 / zero) |
-| `0x2DCC8` | SoC memory map descriptors |
-| `0x2FFCC` | GPIO pinmux table (ends `0x3048C`) |
-| `0x308C4` | device/bus tree, 50 modules (chip `SC6531`) |
-| `0x42568` | 48-entry interrupt name table (`TB_*_INT`) |
-| `0x2FD10` | banner "Spreadtrum Boot Block version 3.0" |
+## 3.6 NOR flash identity
 
-## NV / calibration region
+The `HGAM.CFS` record at `0x468` contains the three JEDEC bytes `C8-60-16` and a configured capacity of `0x00400000` bytes. The 24-entry parameter table begins at `0x60`; its record at `0xC0` contains the same triplet. U-Boot's SPI NOR ID table maps `0xC86016` to the `gd25lq32` family [R16], and GigaDevice identifies GD25LQ32D as a 32-Mbit part [R15]. The earlier project label `GD25Q16CS` was incorrect. The exact suffix/package cannot be derived from this firmware record alone.
 
-Earlier notes reported NV/calibration-related regions in the tail of flash, but the previous parser emitted many false-positive records from erased gaps and the old NV CSV included raw record bytes. That CSV has been removed. Only provisional region notes remain in `data/nv_region_summary.csv`; the NV item format, duplicate-copy relationships and exact boundaries require a fresh parse of the raw dump.
+## 3.7 NV and FAT12 areas
 
+Two tail regions, `0x3A8000–0x3D0000` and `0x3D0000–0x3E5000`, contain non-erased, structured-looking data and remain NV/configuration candidates. Their record schemas, copy relationship and item-level meanings have not been decoded in this pass. The next region, `0x3E5000–0x3EC3D6`, also contains data but is left unclassified rather than called a third NV copy.
 
-**Prior-art references:** the stone-image hierarchy and LZMA-SPD naming are cross-checked against the independent `bzpwork` and `spreadtrum_flash` projects [R1–R3]. Those projects are references, not sources of firmware content for this repository.
+The FAT12 volume begins at `0x3EC3D6`, where a valid boot-sector jump, `SPRD` OEM field and `0x55AA` boot signature are present. Its BPB declares 512-byte sectors, one sector per cluster, one reserved sector, one FAT, 512 root entries, one sector per FAT and 154 total sectors. The volume therefore spans 78,848 bytes and ends at `0x3FF7D6`. No filenames, directory entries, file contents or personal records are published.
+
+## 3.8 Remaining limitations
+
+The raw offsets, major markers, DRPS directory positions, CAPN offset tables and chunk headers are now directly checked. The LZMA-SPRD decode has not yet been regenerated from the raw dump in this follow-up, and the exact semantics of all DRPS descriptor fields, NV records, boot-init operations and hardware registers remain open. See chapters 05, 16 and 17.

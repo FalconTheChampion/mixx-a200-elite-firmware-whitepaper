@@ -2,7 +2,7 @@
 
 ## Scope
 
-The supplied private archive contains decompressed images and a 1,173-row chunk inventory. All nine listed image/segment files match the SHA-256 manifest. The original raw flash dump was not included in the audit upload, so this review did not independently execute `fphelper` against the raw image. The unpacking ecosystem and format interpretation are attributed to the upstream projects [R1–R3].
+The private archive contains nine decompressed images/segments whose SHA-256 values match the public manifest. A follow-up audit also inspected the original raw 4 MiB dump and its 16 MiB repeated probe. It did not execute `fphelper` from raw flash in this pass, so decompression has not yet been independently reproduced. The unpacking ecosystem and format interpretation are attributed to the upstream projects [R1–R3].
 
 ## Container hierarchy
 
@@ -20,7 +20,17 @@ Do not assume that these marker names are universal across every Spreadtrum/UNIS
 
 The two containers total **4,800,996 bytes** according to the supplied image inventory. The boot block and kernel are separate from these two containers.
 
-The CSV includes flash offsets, properties byte, dictionary-size field, uncompressed-size field, trailer bytes and compressed-stream offset. Its rows are an inventory, not a proof that every chunk passed an independent per-chunk checksum test during this audit.
+The CSV includes flash offsets, properties byte, dictionary-size field, uncompressed-size field, three trailing metadata bytes and compressed-stream offset. All 1,173 relative offsets were compared with the two raw offset tables, and all 1,173 recorded chunk headers were compared field-by-field with raw bytes. Every comparison matched. The three trailing bytes are retained as metadata; they are not called a CRC because the checksum algorithm has not been established. The final chunk spans are now calculated to the offset-table starts (780 bytes for user chunk 855; 584 bytes for rSso chunk 316).
+
+
+## Raw offset-table validation (follow-up audit)
+
+- User CAPN base: `0x4D640`; offset table: `0x287C7C`; entries: 856.
+- rSso CAPN base: `0x2889DC`; offset table: `0x323870`; entries: 317.
+- Every table entry equals `flash_offset - CAPN_base` for the matching row in `data/compression_chunks.csv`.
+- Every chunk's properties byte, dictionary-size field, 64-bit output-size field and three-byte trailer match the raw bytes.
+
+The output-size fields sum to 3,504,272 bytes (`user.bin`) and 1,296,724 bytes (`rsrc.bin`). These size totals agree with the private image manifest's file lengths. They do not replace a fresh raw-to-output decompression test.
 
 ## LZMA-SPD stream variant
 
@@ -36,7 +46,7 @@ The previous analysis associates device-tree labels `LZMA`, `LZMA1`, `ZIP0` and 
 
 The upstream `spreadtrum_flash` README documents support for SC6530/SC6531DA feature-phone flash dumps and describes the custom FDL flow [R1]. Its `fphelper` component is the external unpacker credited by this project. `bzpwork` provides independent stone-image packing/unpacking reference material [R2]. UniFlash documents `ps.bin`, optional `kern.bin`, `user.bin` and `rsrc.bin` extraction from stone images [R3].
 
-The current public package does not include the raw dump and the legacy scripts are not a complete end-to-end pipeline; therefore the command sequence in older drafts should be treated as a suggested workflow, not as a verified one-command reproducibility guarantee.
+The public package intentionally excludes the raw dump. Although raw chunk offsets and headers are now independently verified, the legacy scripts are not a complete end-to-end pipeline and no fresh LZMA-SPRD decompression was executed in this follow-up. Any command sequence from older drafts remains a suggested workflow, not a verified one-command reproduction guarantee.
 
 ## Open format questions
 

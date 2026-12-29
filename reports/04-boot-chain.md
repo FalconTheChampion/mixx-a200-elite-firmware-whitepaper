@@ -47,7 +47,7 @@ when the boot ROM / strap selects it (USB `VID_1782&PID_4D00` enumeration).
 
 ## The init-segment table (flash `0x554`)
 
-The earlier analysis recorded a seven-entry init-segment interpretation. The old CSV was malformed and has been replaced by `data/boot_init_segments_provisional.csv`; the raw 4 MiB dump was not available in this audit, so every row remains provisional:
+The earlier analysis recorded a seven-entry init-segment interpretation. The old CSV was malformed and has been replaced by `data/boot_init_segments_provisional.csv`. The raw 4 MiB dump is now available, but this follow-up has not yet independently resolved the init-table code path and every row remains provisional:
 
 | # | src (flash) | dst | len | op |
 |---|---|---|---|---|

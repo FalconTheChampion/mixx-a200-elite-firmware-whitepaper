@@ -5,7 +5,7 @@ Chip,Spreadtrum SC6531DA (chip id 0x65310001),flash 0x4BDC cmp + 0x205003FC reg
 Chip family,SC6531 / SC6531BA / SR1131 / SR1131BA supported,flash 0x2F380-0x2F3BC
 Product config,CUSTOMER_Y3A_KF_MIXX_2N1_VIB_32_BDKG_240X320,kern.bin 0x4BD0 area
 RTOS,ThreadX (ARM kernel) + RTOS/source/src/c/threadx_*.c,strings
-NOR flash,"GigaDevice GD25Q16CS / JEDEC 0xC86016, 4 MiB",HGAM.CFS @0x468
+NOR flash,GigaDevice JEDEC triplet 0xC86016; firmware descriptor declares 0x00400000 bytes; ID matches the GD25LQ32 family (32 Mbit / 4 MiB). Exact suffix/package is not identifiable from this firmware record alone.,HGAM.CFS @0x468; NOR parameter table record @0xC0; external cross-reference [R15–R16]
 RAM,4 MB (32 Mbit) PSRAM,fphelper guess + memory_map
 Audio codec,Spreadtrum internal VBC + clone codec (CLONE_CODEC),strings
 Modem,GSM/GPRS class 12 (CMWAP/CMNET + Airtel India provisioning),NV strings

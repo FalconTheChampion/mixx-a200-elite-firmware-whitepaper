@@ -69,3 +69,13 @@ Statutory source for certain exceptions, including specified acts involving lawf
 ## Research limitations
 
 No official SC6531DA register manual, SoC datasheet, board schematic, flash datasheet, source code package or firmware redistribution license was supplied for this report. The exact product flash suffix, register bitfields, hardware IRQ numbering, immutable BootROM checks and historical ThreadX license therefore remain open questions.
+
+## Flash-device identification cross-check
+
+**[R15] GigaDevice, GD25LQ32D product page and datasheet listing.**  
+<https://www.gigadevice.com/product/flash/spi-nor-flash/gd25lq32d>  
+Manufacturer product page identifies GD25LQ32D as a 32-Mbit SPI NOR device and lists its voltage range. The firmware's `C8-60-16` ID is not by itself sufficient to establish the exact suffix or package fitted to the handset.
+
+**[R16] U-Boot, SPI NOR flash device-ID table (`spi_flash_ids.c`).**  
+<https://github.com/u-boot/u-boot/blob/master/drivers/mtd/spi/spi_flash_ids.c>  
+The GigaDevice section includes the JEDEC identifier `0xc86016` under the `gd25lq32` family. This is an independent software-table cross-reference, not a physical chip-marking inspection.
