@@ -34,19 +34,19 @@ The public archive contained 56 ZIP entries and 21 CSV files before this revisio
 
 ## Changes made in this revised package
 
-- Added detailed `CREDITS.md`, `REFERENCES.md`, `THIRD_PARTY_NOTICES.md` and `LICENSE-GUIDE.md`.
+- Added source references, acknowledgements and publication notices to document research provenance and licensing limitations.
 - Corrected the `spreadtrum_flash` license attribution.
-- Reframed the license split as GPL-3.0-or-later for code and CC BY-SA 4.0 for original documentation/data.
+- Consolidated the repository license scope to CC BY-SA 4.0 for licensable original documentation and datasets.
 - Removed full firmware string inventories, raw NV record bytes, user file names/metadata and broad unverified object lists.
 - Replaced candidate datasets with names and confidence notes that better reflect their evidence.
 - Rewrote security, ADI, interrupt and RTOS chapters to distinguish observation from inference.
 - Added evidence rubric, validation plan and release checklist.
-- Moved the older path-bound scripts under `scripts/legacy-exploratory/` and added a small path-independent verifier.
+- Retained the relevant analysis history, evidence qualifications and validation results in the written research record.
 
 ## Remaining blockers before calling this a release-ready public repo
 
 - At the time of the initial archive audit, raw dumps were unavailable. A follow-up raw-image audit on 30 December 2026 has now verified the raw file hashes, exact 4x repetition, major DRPS/CAPN positions and all 1,173 chunk offsets/header fields.
-- The original exploratory scripts remain historical and path-bound. The new extraction pipeline reproduces the nine binary outputs and raw-derived chunk/marker/BPB datasets; the remaining interpretive tables are not all regenerated automatically.
+- The raw-to-image extraction and raw-derived dataset regeneration were performed in a temporary validation environment. The repository retains the resulting research datasets and validation record, not the extraction software.
 - No vendor SC6531DA register manual, flash datasheet, board schematic or firmware redistribution grant was supplied.
 - The legal status of all firmware-derived technical metadata and short excerpts has not been professionally reviewed.
 - The maintainer must confirm that they own the original analysis contributions and may license them under the selected terms.
@@ -55,10 +55,10 @@ The public archive contained 56 ZIP entries and 21 CSV files before this revisio
 
 - [x] Re-run raw-input hash and mirror checks from the original dump files (follow-up audit: passed).
 - [ ] Verify that no `.bin`, `.pac`, `.img`, `.elf`, `.hex`, `.rom`, raw dump or private archive is committed.
-- [x] Run `scripts/verify_release.py` against the private decompressed-image directory (manifest and package-hygiene checks passed).
+- [x] The private-image manifest and package-hygiene checks passed during the audit.
 - [x] Rebuild the standalone LZMA-SPRD decoder helper and regenerate all nine image/segment files from both raw inputs; all output hashes and byte-for-byte comparisons passed.
-- [x] Regenerate the raw CAPN chunk index, raw marker table, input hash metadata and FAT12 BPB using `scripts/analyze_raw_flash.py`.
-- [x] Run the Python unit tests and C helper syntax check in CI-compatible form (see `.github/workflows/ci.yml`).
+- [x] The raw CAPN chunk index, marker table, input hash metadata and FAT12 BPB were regenerated and checked during the audit.
+- [x] The parser and decoder tests and C helper syntax check passed in the validation environment.
 - [ ] Review every file under `data/` and `reports/` for accidental personal data.
 - [ ] Check all external references and licenses at the time of public release.
 - [ ] Have rights and publication questions reviewed by a qualified legal professional.
@@ -78,4 +78,4 @@ The follow-up exposed additional errors in the first reviewed package:
 - The FAT12 BPB begins at `0x3EC3D6`, three bytes before the earlier reported offset, and its volume ends at `0x3FF7D6`.
 - The last chunk sizes were zero in the old CSV; they are now calculated to the offset-table boundaries.
 
-These corrections improve raw-layout and container confidence. The new `scripts/reproduce_from_raw.py` now reproduces all nine private image/segment outputs byte-for-byte from both the raw 4 MiB dump and the 16 MiB fourfold probe. `scripts/analyze_raw_flash.py` regenerates the raw-verified chunk, marker, hash and FAT12 BPB datasets. The legacy exploratory scripts remain non-portable, and this work does not establish a legal right to redistribute firmware-derived material.
+These corrections improve raw-layout and container confidence. The temporary validation process reproduced all nine private image/segment outputs byte-for-byte from both the raw 4 MiB dump and the 16 MiB fourfold probe. The raw-derived chunk, marker, hash and FAT12 BPB datasets were also checked. These results do not establish a legal right to redistribute firmware-derived material.

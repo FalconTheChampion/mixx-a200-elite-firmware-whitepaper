@@ -4,7 +4,7 @@
 
 The raw 4 MiB flash image was decoded independently in a clean temporary workspace using the documented Spreadtrum LZMA-SPRD decoder logic referenced by `fphelper`. The resulting nine image/segment files were compared byte-for-byte with the previously supplied private extraction archive: **all nine matched their SHA-256 manifest entries**. The same pipeline also accepted the 16 MiB probe after verifying its four identical 4 MiB quarters.
 
-The public repository contains only scripts, code notices, hashes and minimized structural metadata. Raw dumps and decompressed firmware binaries remain private and must be supplied locally to reproduce the extraction.
+The public repository contains the whitepaper, supporting datasets, references, notices, hashes and minimized structural metadata. Raw dumps and decompressed firmware binaries remain private and must be supplied locally to reproduce the extraction.
 
 ## Container hierarchy
 
@@ -37,7 +37,7 @@ The previous CSV column called `compressed_stream_offset` pointed into the range
 
 The upstream `fphelper` decoder exposes a Spreadtrum-specific `LZMA_SPRD_HACK` path. In that mode, literal decoding bypasses the standard matched-literal context after a match. A generic LZMA-alone decoder is therefore not a suitable decoder for this firmware variant.
 
-The repository now contains a small standalone C decoder harness adapted from `fphelper/lzmadec.h`, under `scripts/vendor/`. That file is separately released under The Unlicense and carries its own `UNLICENSE`; it is **not** relicensed under the repository's GPL license. `scripts/reproduce_from_raw.py` builds the helper in a temporary directory and invokes it for the user, resource and kernel images. No third-party executable is committed.
+During the validation audit, a temporary standalone C decoder helper adapted from the upstream `fphelper/lzmadec.h` implementation was used to verify the Spreadtrum-specific decoding behavior. The helper source is not distributed in this whitepaper repository. Its upstream provenance is documented in `REFERENCES.md` and `CREDITS.md`.
 
 The kernel is a single LZMA-SPRD payload at `0x323D9C`, with packed span `0x5DF64` and decoded size `0xAAC00` (699,392 bytes). It decodes byte-for-byte to the supplied `kern.bin` hash.
 
@@ -47,23 +47,11 @@ The boot block and two init segments are copied directly from verified raw range
 
 The seven-row init-table semantic interpretation in `data/boot_init_segments_provisional.csv` remains provisional. Matching the extracted output bytes does not, by itself, validate every table field's role or runtime destination.
 
-## Reproduction commands
+## Validation record
 
-From a clone, with Python 3.10+ and a C11 compiler (GCC or Clang), run:
+The extraction was validated against both supplied raw-image sizes in a temporary workspace. All nine outputs matched the private reference files byte-for-byte. The measured results and validation environment are recorded in `../audit/validation-report.md`.
 
-```bash
-python scripts/reproduce_from_raw.py /path/to/flash-4MiB.bin \
-  --output-dir /path/outside/repository/mixx-private-images \
-  --verify-against /path/to/previous-private-decompressed-images
-
-python scripts/analyze_raw_flash.py /path/to/flash-4MiB.bin \
-  --output-dir /path/outside/repository/mixx-raw-audit
-```
-
-The first command regenerates all nine private images and verifies their pinned SHA-256 values. The optional `--verify-against` performs byte-for-byte comparison with an existing private extraction. The second command regenerates the privacy-minimized raw marker, CAPN chunk, flash hash and FAT12 BPB datasets. Both commands accept the 16 MiB probe only after checking that all four quarters are identical.
-
-The validated environment for this audit was Python 3.13.5 and GCC 14.2.0. Windows users need a GCC/Clang C compiler available in `PATH` (for example through their normal development toolchain or WSL). Keep both the raw dump and output directory outside the Git repository.
-
+No extraction software or firmware binaries are distributed in this repository.
 ## Hardware engine references and open questions
 
 The previous analysis associates device-tree labels `LZMA`, `LZMA1`, `ZIP0` and `ZIP1` with compression engines. Candidate register references around `0x82001600` are discussed in chapter 07. No vendor register manual was supplied, so register bitfields and exact engine allocation remain unverified. Still open are the checksum semantics (if any) of surrounding container fields, padding rules across other firmware variants, and whether other SC6531-family devices use identical LZMA-SPRD parameters.

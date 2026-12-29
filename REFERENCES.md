@@ -32,11 +32,11 @@ Consulted as related SC6530/SC6531 platform context during early exploration. It
 
 **[R6] Capstone Disassembly Framework.**  
 <https://github.com/capstone-engine/capstone> · <https://www.capstone-engine.org/>  
-Used by the Python analysis scripts to decode ARM/Thumb instructions. The upstream project describes its license as BSD; the upstream license text is at <https://github.com/capstone-engine/capstone/blob/next/LICENSES/LICENSE.TXT>. If redistributing Capstone binaries or source, include its complete notice. This repository only declares it as an external dependency; it does not bundle Capstone.
+Used during the original ARM/Thumb static-analysis work. The upstream project describes its license as BSD; the upstream license text is at <https://github.com/capstone-engine/capstone/blob/next/LICENSES/LICENSE.TXT>. If redistributing Capstone binaries or source, include its complete notice. This repository only declares it as an external dependency; it does not bundle Capstone.
 
 **[R7] Python documentation — History and License.**  
 <https://docs.python.org/3/license.html>  
-Python software and documentation are licensed under the Python Software Foundation License Version 2. This is a runtime/tool attribution, not an additional license on this repository's scripts.
+Python software and documentation are licensed under the Python Software Foundation License Version 2. Python is identified as part of the original research environment; no software dependency is distributed here.
 
 **[R8] XZ Utils manual / `lzcat` behavior.**  
 <https://www.tukaani.org/xz/man/xz.1.html>  
@@ -53,10 +53,6 @@ General architectural reference for interpreting ARMv5-family instructions and p
 Current stewardship/context reference for the ThreadX ecosystem. It is not evidence of the exact historical RTOS version or license in this 2013-era firmware.
 
 ## License and legal references
-
-**[R11] GNU General Public License, version 3.**  
-<https://www.gnu.org/licenses/gpl-3.0.html> · SPDX: <https://spdx.org/licenses/GPL-3.0.html>  
-License text used for this repository's code-license scope (with each covered script designated GPL-3.0-or-later).
 
 **[R12] Creative Commons Attribution-ShareAlike 4.0 International.**  
 Deed: <https://creativecommons.org/licenses/by-sa/4.0/deed.en> · Legal code: <https://creativecommons.org/licenses/by-sa/4.0/legalcode>  
@@ -82,8 +78,8 @@ The GigaDevice section includes the JEDEC identifier `0xc86016` under the `gd25l
 
 **[R17] GNU Compiler Collection (GCC).**
 <https://gcc.gnu.org/> · <https://gcc.gnu.org/onlinedocs/>
-C11 compiler used to build the temporary standalone decoder helper during validation (GCC 14.2.0). The compiler is an external build tool and is not bundled.
+C11 compiler used in the temporary validation environment (GCC 14.2.0). No compiler or helper source is distributed here. The compiler is an external build tool and is not bundled.
 
 **[R18] `spreadtrum_flash/fphelper/lzmadec.h` — LZMA-SPRD decoder source file.**
 <https://github.com/ilyakurdyukov/spreadtrum_flash/blob/main/fphelper/lzmadec.h>
-File-level upstream source for the decoder adaptation under `scripts/vendor/spreadtrum_lzma_sprd.c`. The fetched upstream Git blob SHA-1 was `a8fb7dcdbe8eb453978d9ef3df128d62c766a963`. The upstream repository's `LICENSE` declares The Unlicense; the exact license text is included at `scripts/vendor/UNLICENSE`.
+Upstream source consulted to understand the Spreadtrum-specific LZMA decoder behavior during temporary validation. The fetched upstream Git blob SHA-1 was `a8fb7dcdbe8eb453978d9ef3df128d62c766a963`. The upstream repository declares The Unlicense. No decoder source is distributed in this whitepaper repository.

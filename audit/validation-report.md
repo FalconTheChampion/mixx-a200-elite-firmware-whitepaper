@@ -48,7 +48,7 @@ These checks verify the offset tables and raw chunk headers. The separate raw-to
 
 ## Raw-to-image reproduction
 
-The new path-independent `scripts/reproduce_from_raw.py` was executed against both uploaded raw inputs:
+The raw-to-image reproduction process was executed in a temporary validation workspace against both supplied raw inputs:
 
 - `flash-4MiB.bin` (SHA-256 `24083962...72ff6a4`)
 - `flash-16MiB.bin` (SHA-256 `1768dc56...a1b31b4`; four identical 4 MiB quarters confirmed)
@@ -71,14 +71,14 @@ The script rebuilt a temporary C11 decoder helper adapted from upstream `fphelpe
 
 The same byte-for-byte result was obtained from the 16 MiB mirrored probe. Validation environment: Python 3.13.5, GCC 14.2.0. The generated image files were stored outside the public repository and are not included in this patch.
 
-`scripts/analyze_raw_flash.py` also regenerates the full 1,173-row CAPN index, raw marker observations, raw input metadata and the privacy-minimized FAT12 BPB. It does not regenerate all interpretive candidate tables such as ADI/MMIO, IRQ, RTOS or LCD datasets.
+The validation process also regenerated the full 1,173-row CAPN index, raw marker observations, raw input metadata and privacy-minimized FAT12 BPB. The resulting datasets are retained here; the analysis software is not distributed.
 
 ## Public-package hygiene
 
 - The public package contains no raw firmware dump or decompressed firmware binaries.
 - Raw NV payload bytes, full string inventories, user directory entries, filenames and file contents remain excluded.
 - Public CSVs were parsed and key fields reviewed. `flash_layout.csv`, `flash_chips_supported.csv`, `compression_chunks.csv`, `nv_region_summary.csv` and `fat_volume_summary.csv` required corrections after raw-file verification.
-- `scripts/legacy-exploratory/` remains historical and path-bound; use the new path-independent scripts for image reproduction and raw-derived datasets.
+- The extraction and analysis software used during the research is not part of this whitepaper repository. Its validated findings and supporting evidence are documented here.
 
 ## Not checked / still open
 

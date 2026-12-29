@@ -12,7 +12,7 @@ This chapter records the work needed to turn the current research draft into a d
 ## Container and decompression
 
 1. The upstream decoder source file is referenced and its Git blob SHA is recorded in `REFERENCES.md` [R18].
-2. The helper selects the Spreadtrum `LZMA_SPRD_HACK` decoding path and is separately licensed under the upstream Unlicense.
+2. The temporary validation decoder used the Spreadtrum `LZMA_SPRD_HACK` decoding path, based on the upstream implementation referenced in the bibliography. No decoder source is distributed here.
 3. Reproduction from both raw input sizes passed; all nine output hashes and byte-for-byte comparisons passed.
 4. All 1,173 chunk offsets, headers, declared output sizes and terminal spans have been checked; every chunk decodes to its declared length.
 5. The LZMA chunk header is now parsed as properties, dictionary size, 64-bit output size, zero sentinel and four range-coder initialization bytes. No separate per-chunk checksum has been established.

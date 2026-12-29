@@ -66,7 +66,7 @@ keymap** and the runtime GPIO tables — recovered as `init_042e4a2c.bin`.
 
 ## Raw-to-image reproduction checks
 
-The raw ranges used for `ps.bin`, `init_04000000.bin`, `init_040b0000.bin` and `init_40000000.bin` match the private outputs byte-for-byte. The LZDEC3 payload at `0x487AC` through `0x4D048` produces `init_042e4a2c.bin` (50,796 bytes), matching its SHA-256 manifest entry. The extracted `keymap.bin` is 128 bytes at `kern.bin + 0x99CCC`; that slice also matches the private manifest. See `scripts/reproduce_from_raw.py` and chapter 05 for the complete command sequence.
+The raw ranges used for `ps.bin`, `init_04000000.bin`, `init_040b0000.bin` and `init_40000000.bin` match the private outputs byte-for-byte. The LZDEC3 payload at `0x487AC` through `0x4D048` produces `init_042e4a2c.bin` (50,796 bytes), matching its SHA-256 manifest entry. The extracted `keymap.bin` is 128 bytes at `kern.bin + 0x99CCC`; that slice also matches the private manifest. The validation procedure and its measured results are documented in `../audit/validation-report.md` and chapter 05.
 
 ## Kernel hand-off
 
