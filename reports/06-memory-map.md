@@ -1,9 +1,7 @@
 # 06 — Memory Map
 
 The ranges below are **reported by the earlier static analysis** of the FDL1
-descriptor table, boot-init data and address references. This archive audit
-verified the extracted-image hashes, but did not include the original raw flash
-dumps or independently re-run the address analysis. Treat ranges and aliases as
+descriptor table, boot-init data and address references. The follow-up audit included the original 4 MiB raw flash image and 16 MiB probe. Their hashes and fourfold mirror relationship were verified, and the extracted-image hashes were checked. However, the address analysis was not independently re-run in this audit. Treat ranges and aliases as
 research candidates until a clean-room parser or runtime evidence confirms them.
 `data/memory_map.csv` is a normalized transcription of the earlier report.
 
@@ -11,7 +9,7 @@ research candidates until a clean-room parser or runtime evidence confirms them.
 
 | Region | Range | Size | Notes |
 |---|---|---|---|
-| NOR flash | `0x00000000–0x00400000` | 4 MiB | reported XIP window; the earlier analysis reported a 4× alias in a 16 MiB probe (raw probe not present in this audit) |
+| NOR flash | `0x00000000–0x00400000` | 4 MiB | reported XIP window; the supplied 16 MiB probe was verified as four byte-identical copies of the 4 MiB image |
 | IRAM | `0x00400000–0x00440000` | 256 KiB | remapped to `0x0` at boot; FDL1 executes here (scatter table @`0x004027CC` = flash `0x27CC`) |
 | Boot SRAM | `0x01000000–0x01001000` | 4 KiB | BootROM handoff flags (`0x10000FDA` boot flag, `0x10000FE0` state) |
 | PSRAM | `0x04000000–0x04400000` | 4 MiB | kernel @ `~0x04000100`, app above, FDL1 data `0x042E4A2C+` |
