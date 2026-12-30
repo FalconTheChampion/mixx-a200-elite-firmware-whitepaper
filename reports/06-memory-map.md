@@ -51,12 +51,10 @@ research candidates until a clean-room parser or runtime evidence confirms them.
 
 ## Address-space quirks
 
-* **Reported 16 MiB probe alias**: the prior analysis said that a 16 MiB
-  readback consisted of four identical copies of the 4 MiB image. The 16 MiB
-  raw probe was not supplied in the archives reviewed here, so that result was
-  not independently re-hashed in this audit. Constants such as `0x01A90000`,
-  `0x01AD0000` and `0x01C10000` are not sufficient by themselves to establish
-  the flash capacity of other products.
+* **16 MiB probe repetition**: the supplied 16 MiB file consists of four
+  byte-identical copies of the supplied 4 MiB image. This establishes the
+  repeated contents of this particular dump. It does not independently
+  establish physical flash capacity or prove hardware bus aliasing.
 * **Dual IRAM addressing**: code runs with vectors at `0x0` *and* literal
   pools referencing `0x0042xxxx` — the same SRAM visible at two bases.
 * **DSP windows**: `0x08000000`/`0x08500000` are *virtual* windows into
